@@ -1,12 +1,12 @@
-MOBLAND MEDIA CENTER — ROYAL EDITION 1.9.0
+MOBLAND MEDIA CENTER — ROYAL EDITION 1.10.0
 Kodi 21.3 Omega recommended
 
 UPDATE / INSTALL — AUTOMATIC UPDATES SINCE 1.7.0
 One-time fix: Kodi 21 does not automatically update manually ZIP-installed
 third-party add-ons from unofficial repositories. Install repository.mobland.media
 if needed. Go to Add-ons > Install from repository > MOBLAND MEDIA CENTER
-Repository > Program add-ons > Mobland Media Center Setup. Install 1.9.0
-from the repository. If already installed, use Versions and select 1.9.0
+Repository > Program add-ons > Mobland Media Center Setup. Install 1.10.0
+from the repository. If already installed, use Versions and select 1.10.0
 from MOBLAND MEDIA CENTER Repository, not Local cache. Confirm if asked about
 the origin. Do not uninstall or erase Mobland's user data.
 Settings > System > Add-ons > Updates: choose Install updates automatically.
@@ -32,6 +32,17 @@ in Settings > Interface > Skin.
 For future changes to the actual skin layout, use Build or update Mobland skin
 only after switching to Estuary temporarily; the setup package updates separately.
 No changes to Kodi databases, update settings, or other add-ons' private data.
+
+GOLD GLOW DIALOG THEME — NEW IN 1.10.0
+Soft gold bevels pulse around native dialog panels. Royal serif headings,
+buttons and home navigation use Cormorant Garamond Bold; body text stays
+in the readable Lato font. The Arial font set remains available.
+After updating, stop playback and return to Mobland Home. The idle service
+applies a local visual-only migration once, keeps backups of the changed XML
+files and reloads the skin. No third-party data or home mapping is changed.
+The Hub includes Toggle gold border pulse (animated / steady).
+If needed, switch to Estuary, select Build or update Mobland skin only,
+then switch back. Custom third-party skins/apps may not use our dialog controls.
 
 MUSIC AND LIVE TV (ADDED IN 1.2.0)
 For an existing Mobland skin, update the setup add-on and select Set up Music

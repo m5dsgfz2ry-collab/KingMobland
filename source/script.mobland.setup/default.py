@@ -347,7 +347,7 @@ def complete():
     dialog=xbmcgui.Dialog()
     if not supported():
         dialog.ok(TITLE,"Install Kodi 21.3 Omega before running this setup.");return
-    if not dialog.yesno(TITLE,"Build the Mobland 1.8 skin and set up the IPTV Simple Client? No third-party repositories will be installed. Add your own trusted repositories from My repositories."):
+    if not dialog.yesno(TITLE,"Build the latest Mobland skin and set up the IPTV Simple Client? No third-party repositories will be installed. Add your own trusted repositories from My repositories."):
         return
     built=build_skin(show=False)
     # Install only the official PVR from Kodi.
@@ -375,6 +375,7 @@ def hub():
        "Real-Debrid Account Centre",
        "Automatic updates / installed version",
        "Add / repair Real-Debrid home tab",
+       "Toggle gold border pulse (animated / steady)",
     ]
     pick=d.select("MOBLAND MEDIA CENTER | Hub "+VERSION,items)
     if pick==0:complete()
@@ -393,6 +394,12 @@ def hub():
     elif pick==12:open_real_debrid()
     elif pick==13:update_menu(d,rpc,xbmc.executebuiltin)
     elif pick==14:repair_home_tab()
+    elif pick==15:
+        if xbmc.getSkinDir()!=SKIN_ID:
+            d.ok(TITLE,"Activate the Mobland skin first.")
+        else:
+            xbmc.executebuiltin("Skin.ToggleSetting(MoblandStaticGold)")
+            d.notification(TITLE,"Gold border pulse setting changed",xbmcgui.NOTIFICATION_INFO)
 
 if __name__=="__main__":
     args=sys.argv[1:]

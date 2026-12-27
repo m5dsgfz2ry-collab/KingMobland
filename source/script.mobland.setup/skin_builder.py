@@ -3,6 +3,7 @@ Creates a private, separate derivative from the user's installed GPL/CC Estuary.
 No network use or changes to Kodi's databases, system files or existing add-ons.
 """
 from pathlib import Path
+from dialog_theme import patch_dialog, THEME_MARKER
 import os
 import shutil
 import tempfile
@@ -10,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 SKIN_ID = "skin.mobland.media"
 SKIN_NAME = "Mobland Media Center"
-VERSION = "1.9.0"
+VERSION = "1.10.0"
 MARKER = "mobland-build.txt"
 PALETTE = {
     "primary_background": "FF15120F",
@@ -54,7 +55,8 @@ OLD_COLORS = {
 NEW_FONTS = {
     "fontMoblandBrand": ("MoblandRoyal.ttf", 56),
     "fontMoblandSub": ("MoblandSans.ttf", 22),
-    "fontMoblandNav": ("MoblandSans.ttf", 30),
+    "fontMoblandNav": ("MoblandRoyal.ttf", 33),
+    "fontMoblandDialogTitle": ("MoblandRoyal.ttf", 39),
     "fontMoblandSmall": ("MoblandSans.ttf", 20),
     "fontMoblandClock": ("MoblandSans.ttf", 32),
 }
@@ -212,7 +214,7 @@ def patch_fonts(path):
                 filename=font.find("filename")
                 if filename is None or "mono" in name.lower():
                     continue
-                if name.endswith("_title") and int(font.findtext("size","0")) >= 30:
+                if name.endswith("_title") and int(font.findtext("size","0")) >= 25:
                     filename.text="MoblandRoyal.ttf"
                     style=font.find("style")
                     if style is not None:
@@ -228,11 +230,12 @@ def patch_fonts(path):
                     if style is not None and style.text=="lighten":
                         font.remove(style)
         for name,(file,size) in NEW_FONTS.items():
-            if fset.find("font[name='%s']" % name) is None:
+            f=fset.find("font[name='%s']" % name)
+            if f is None:
                 f=child(fset,"font")
                 child(f,"name",name)
-                child(f,"filename",file)
-                child(f,"size",size)
+            set_node(f,"filename","arial.ttf" if fset.get("id")=="Arial" else file)
+            set_node(f,"size",size)
     write(tree,path)
 
 def customize_shared(root):
@@ -288,6 +291,7 @@ def patch_window(path):
                 elem.set(k,v.replace("skin.estuary",SKIN_ID))
     if path.name=="Includes.xml":
         customize_shared(root)
+    patch_dialog(root,path.name)
     write(tree,path)
 
 def patch_metadata(path):
@@ -315,7 +319,7 @@ def patch_metadata(path):
     child(meta,"summary","Mobland Media Center | Royal Edition",lang="en_GB")
     child(meta,"description",
           "Independent black-and-gold custom skin for Kodi 21 Omega. Original Estuary authors and licences retained. "
-          "Custom home, shared dialogs, typography, backgrounds and highlights; dedicated Real-Debrid section and Mobland Hub shortcuts. No media sources are bundled.",lang="en_GB")
+          "Custom home, animated gold dialog frames, elegant royal-serif titles, backgrounds and highlights; dedicated Real-Debrid section and Mobland Hub shortcuts. No media sources are bundled.",lang="en_GB")
     assets=child(meta,"assets")
     child(assets,"icon","resources/icon.png")
     child(assets,"fanart","resources/fanart.jpg")
@@ -364,6 +368,7 @@ def customize_skin(directory, resource_dir):
         "Source: https://github.com/xbmc/xbmc/tree/21.3-Omega/addons/skin.estuary\n"
         "Mobland and MK artwork supplied by the user; royal logo wordmark edited for Media Center.\n",
         encoding="utf-8")
+    (directory/THEME_MARKER).write_text("Royal gold dialog theme 1.10.0\n",encoding="utf-8")
     # All XML must be parseable after transformation.
     for path in list(xml.rglob("*.xml"))+list(colors.glob("*.xml"))+[directory/"addon.xml"]:
         parse(path)

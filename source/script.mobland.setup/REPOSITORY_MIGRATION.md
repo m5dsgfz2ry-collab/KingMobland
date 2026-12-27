@@ -1,16 +1,21 @@
-# MOBLAND MEDIA CENTER — Royal Edition 1.9.0
-For Kodi 21 Omega (21.3 recommended). Migrated from the existing v1.8.0 build.
+# MOBLAND MEDIA CENTER — Royal Edition 1.10.0
+For Kodi 21 Omega (21.3 recommended). Gold Glow update to the v1.9.0 build.
 
-## New repository
-Publish the **contents** of this upload archive in the root of the public GitHub repository `m5dsgfz2ry-collab/KingMobland`, using the `main` branch. Do not upload personal credentials, Kodi profiles or private media data. This build is prepared for that exact repository name; if it changes, edit the release URLs in the repository manifest and setup source, then rebuild.
- 
-Once published, download [repository.mobland.media-1.2.0.zip](mobland/repository.mobland.media-1.2.0.zip) or enable GitHub Pages for main/root and add the Pages URL in Kodi File Manager (the page should show the repository ZIP).
+## Official update repository
+This release is hosted at https://github.com/m5dsgfz2ry-collab/KingMobland. If you are not already using repository 1.2.0, download [repository.mobland.media-1.2.0.zip](mobland/repository.mobland.media-1.2.0.zip) and install it in Kodi. Never publish personal credentials, Kodi profiles or private media data.
 
 ## Update existing Mobland
 1. Install the new repository ZIP from Kodi's **Install from zip file** screen. Keep the same add-on ID; do not uninstall the old setup, reset Kodi or erase profile files.
-2. In **Add-ons → Install from repository → MOBLAND MEDIA CENTER Repository → Program add-ons → Mobland Media Center Setup**, choose v1.9.0. If installed, select **Versions** and choose the new version from the repository, not local cache.
+2. In **Add-ons → Install from repository → MOBLAND MEDIA CENTER Repository → Program add-ons → Mobland Media Center Setup**, choose v1.10.0. If installed, select **Versions** and choose the new version from the repository, not local cache.
 3. Enable native automatic updates in Kodi and for the setup add-on. New releases are checked roughly every 15 minutes at idle. No forced installation.
 4. Existing skin, home mappings, free-TV/EPG settings and addon authorisations are preserved. Fresh installs can run Complete setup. To rebuild a skin, switch to Estuary first.
+
+## Gold Glow theme (1.10.0)
+A warm metallic gold border pulses gently around Kodi's built-in dialog panels, including standard popups, lists, confirmation boxes, settings, notifications, keyboard, sliders and media information. The existing black/gold look remains. Titles, dialog buttons and home navigation use the bundled Cormorant Garamond Bold serif; regular body text stays readable in Lato. Arial remains an alternative font set. Invisible playback input overlays and boxless spinner/volume indicators are not decorated.
+
+After the setup update, return to Mobland Home with playback stopped. The local service applies the visual changes once and reloads the skin when idle; original XML files are backed up under the Mobland skin folder. No home mappings or account settings are changed. If automatic application is unavailable, temporarily switch to Estuary and choose Build or update Mobland skin only in the Hub. Use **Toggle gold border pulse (animated / steady)** in the Hub to reduce motion.
+
+Third-party add-ons with entirely custom windows or external apps may not inherit the Kodi skin dialog styling. This release has XML/schema and simulated migration tests, not a live Kodi-device rendering test.
 
 ## Real-Debrid
 Open **Mobland → Real-Debrid Account Centre → Authorise shared Real-Debrid**. If needed, install/enable ResolveURL via a repository you trust. Use the resolver's Real-Debrid authorization option. On a phone go to https://real-debrid.com/device, sign in, and enter the code displayed by Kodi. Do not share passwords, codes, tokens or API keys.
@@ -20,4 +25,4 @@ Compatible add-ons actually using the same enabled ResolveURL instance may share
 No third-party repositories are preloaded. Use My repositories to manage your own.
 
 ## Maintenance
-Source is in source/. Run `python build_release.py` to generate repository ZIPs, checksums, metadata, release marker and file-manager index pages. Change the setup/repository versions before publishing updates. Publish release artifacts and metadata together, retaining earlier versions if desired. Run `python -m unittest discover -s tests` for discovery tests. This release has static and simulated discovery checks, not a live Kodi installation or playback test.
+Source is in source/. Run `python build_release.py` to generate repository ZIPs, checksums, metadata, release marker and file-manager index pages. Change the setup/repository versions before publishing updates. Publish release artifacts and metadata together, retaining earlier versions if desired. Run `python -m unittest discover -s tests` for discovery tests. This release has static, dialog-theme migration and simulated discovery checks, not a live Kodi installation or playback test.
