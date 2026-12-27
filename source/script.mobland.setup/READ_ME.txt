@@ -1,0 +1,131 @@
+MOBLAND MEDIA CENTER — ROYAL EDITION 1.9.0
+Kodi 21.3 Omega recommended
+
+UPDATE / INSTALL — AUTOMATIC UPDATES SINCE 1.7.0
+One-time fix: Kodi 21 does not automatically update manually ZIP-installed
+third-party add-ons from unofficial repositories. Install repository.mobland.media
+if needed. Go to Add-ons > Install from repository > MOBLAND MEDIA CENTER
+Repository > Program add-ons > Mobland Media Center Setup. Install 1.9.0
+from the repository. If already installed, use Versions and select 1.9.0
+from MOBLAND MEDIA CENTER Repository, not Local cache. Confirm if asked about
+the origin. Do not uninstall or erase Mobland's user data.
+Settings > System > Add-ons > Updates: choose Install updates automatically.
+On Mobland Media Center Setup's Information screen, turn on Auto-update.
+Kodi's native update rules remain under your control. Version 1.7.0 introduced a
+small service that checks the Mobland release marker after startup and about
+every 15 minutes when Kodi is not playing. It only requests a standard Kodi
+repository refresh if it detects a newer Mobland release and automatic updates
+are enabled. Kodi may update all eligible add-ons according to its own rules.
+The repository v1.2.0 checks XML and ZIP SHA-256 digests and points to the
+new KingMobland repository. Install the v1.2.0 repository ZIP once
+to migrate, keeping the original add-on IDs and all existing profile data.
+The Hub displays its installed version; select Automatic updates / installed
+version to see the published version and troubleshooting instructions.
+Existing skin, home shortcuts, PVR configuration and authorisations are kept.
+Version 1.8.0 adds a dedicated Real-Debrid home tab. The idle startup service
+automatically updates only recognised, unmodified Mobland Home.xml layouts
+and keeps a backup. The active skin must be idle on Home; Kodi reloads it.
+Modified layouts are left untouched. If needed use Hub > Add / repair Real-Debrid
+home tab. A custom layout may require the regular skin rebuild.
+For a fresh Kodi setup, use Complete setup to create the skin, then select it
+in Settings > Interface > Skin.
+For future changes to the actual skin layout, use Build or update Mobland skin
+only after switching to Estuary temporarily; the setup package updates separately.
+No changes to Kodi databases, update settings, or other add-ons' private data.
+
+MUSIC AND LIVE TV (ADDED IN 1.2.0)
+For an existing Mobland skin, update the setup add-on and select Set up Music
++ Live TV from Mobland Hub. You do not need to rebuild the skin. This only
+replaces the Music and Live TV mappings; all other mappings are retained.
+Music opens Google's official YouTube Music TV launcher on Android TV.
+Install YouTube Music from Google Play on the Shield if not already present;
+Hub > Install YouTube Music on Shield opens its Play Store listing.
+Playback is in the YouTube app, not inside Kodi; press Back to return.
+For Live TV, Kodi's installer requests the platform-compatible IPTV Simple
+Client (pvr.iptvsimple) from Kodi's add-on system, with confirmation if Kodi
+asks. If the install is not confirmed, the Hub reports that and offers retry.
+Hub > Configure IPTV Simple Client opens settings for your own authorised
+M3U playlist and optional XMLTV EPG. Once channels are loaded, Live TV opens
+Kodi's TV Guide (EPG). A separate starter channel list is optional below.
+Both shortcuts remain customisable through the existing Hub.
+
+FREE TV AND EPG — UPDATED IN 1.5.0
+Run Mobland Hub > Install / refresh chan-sky Free TV + EPG.
+This updates the existing Mobland Free TV configuration (27 references)
+and adds a separate Mobland Streaming TV configuration (14 references).
+Both use Kodi IPTV Simple Client and appear in the same TV Guide.
+40 curated entries are pulled from chan-sky/iptv_m3u; Sky News is retained.
+The UK and streaming guides are fetched directly from EPGShare01.
+Source links refresh on demand and at most daily when opening Live TV.
+New entries accept only known exact endpoints; existing allowlisted paths
+can update if the broadcaster changes to another approved path.
+Untrusted links, player directives, music channels, paid TV, regional
+bypasses and fake schedules are excluded. Known links remain if upstream
+is unavailable. Some guides are for the same FAST channel on a different
+licensed distributor so programme times may vary. Availability and listings
+are provider-dependent; regional restrictions and UK TV licensing apply.
+Other IPTV providers and the Music shortcut are not overwritten.
+Then fully exit and restart Kodi, allow PVR to load, and select Live TV.
+Shield playback has not been tested. No media is hosted or redistributed.
+See resources/free_tv/SOURCES.txt for source attribution.
+
+REAL-DEBRID ACCOUNT CENTRE — UPDATED IN 1.9.0
+No skin rebuild is needed. From Mobland Hub select Real-Debrid Account Centre.
+Choose Authorise shared Real-Debrid. If ResolveURL is not installed or enabled,
+Kodi may be asked to install/enable it from your existing configured sources.
+Only approve software you trust. No repositories are automatically added.
+In ResolveURL settings select Universal Resolvers > Real-Debrid > Authorise
+My Account. On your phone visit https://real-debrid.com/device and enter
+the code shown on Kodi. Credentials stay in the resolver's own account storage.
+Add-ons actually using this same ResolveURL account can share it when enabled.
+Independently implemented Real-Debrid integrations require separate approval.
+The account centre scans installed dependency metadata and packaged settings
+definitions (not profile settings) for potential support. Automatic background discovery runs every two minutes
+when Kodi is idle and reports newly enabled compatible candidates. It takes
+a baseline first, and can be turned off in the Account Centre. Each time
+you open the centre, the list is also refreshed. It cannot verify authorisation or support
+for every add-on. For individual accounts, open their own settings and use
+their own device code workflow. No credentials or account tokens are read,
+written, moved, logged or put into the repository by Mobland. Real-Debrid
+does not grant access to subscription TV. Use only authorised content.
+
+CLEAN REPOSITORIES — NEW IN 1.8.0
+The previously bundled 12 unofficial repositories, their manifests and the
+bootstrap installer have been removed from the current package. Fresh installs
+contain no third-party repos. Kodi's official repository and Mobland's own
+update repository are retained. Existing add-ons, profiles, library, Real-Debrid
+accounts, EPG and home section mappings are not deleted or reset.
+Hub > My repositories / clean up old repositories lists currently enabled
+third-party repositories; the old bundled repository IDs are preselected.
+Select only the repos you no longer want, confirm to disable them, and then
+optionally open Kodi's installed repository list and choose Uninstall on each
+unwanted entry. Disabling removes them from available install/update sources;
+full uninstallation stays under Kodi's native UI so data and dependencies are
+not deleted by Mobland. Already-disabled entries remain visible in Kodi's
+installed repository list. Your own repositories are never disabled
+automatically; you can add them with Install my own repository ZIP, or via
+File manager. No executable add-ons or repository sources are preinstalled.
+Do not uninstall Mobland's repository if you want future automatic updates.
+
+CUSTOMISE THE HOME SCREEN
+Home > Mobland Hub (bottom shortcut) > Customise home section links.
+Select Movies, TV Shows, Live TV, Live Sports, Music, Real-Debrid, Videos or Pictures, then:
+* Choose an enabled installed add-on.
+* Link a Kodi favourite folder from a plug-in to that exact section.
+* Revert to Kodi's native default.
+For a specific add-on sub-section, open the plug-in, add a folder to Kodi
+Favourites, then link it using Mobland Hub.
+Each section link can be changed independently. No XML editing needed.
+The original Mobland black-and-gold theme, logos, fonts and dialogs remain.
+The Real-Debrid tab opens the Account Centre by default; it can also be linked to a trusted installed add-on or saved favourite. The skin still includes Live Sports and the Mobland Hub shortcut.
+
+Switch back to Estuary at any time using Settings > Interface > Skin.
+The original Kodi application, media library and other add-ons are unchanged.
+The setup zip is a Kodi program add-on, not a standalone Kodi executable.
+Static validation used official Kodi 21.3 key XML files and offline Kodi API mock tests. The Kodi GUI and actual device networking
+have not been tested in this environment. Works only where Kodi 21 itself
+runs; Samsung Tizen is not supported natively.
+
+Credits: Original Estuary by phil65 and Ichabod Fletchman.
+https://github.com/xbmc/xbmc/tree/21.3-Omega/addons/skin.estuary
+Mobland and MK artwork provided by the user. Fonts carry OFL notices.
