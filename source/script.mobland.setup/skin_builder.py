@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 SKIN_ID = "skin.mobland.media"
 SKIN_NAME = "Mobland Media Center"
-VERSION = "2.5.0"
+VERSION = "2.6.0"
 MARKER = "mobland-build.txt"
 PALETTE = {
     "primary_background": "FF15120F",
@@ -75,9 +75,10 @@ SECTIONS = {
     "debrid": ("Real-Debrid", "ActivateWindow(addonbrowser)", "video"),
     "videos": ("Videos", "ActivateWindow(Videos,root,return)", "video"),
     "pictures": ("Pictures", "ActivateWindow(Pictures)", "image"),
+    "xxx": ("XXX", "ActivateWindow(Programs)", "video"),
 }
-HOME_TILES = {k:v for k,v in SECTIONS.items() if k not in ("videos","pictures")}
-HOME_TILES["xxx"] = ("XXX","ActivateWindow(Programs)","private")
+HOME_TILES = {k:v for k,v in SECTIONS.items() if k not in ("videos","pictures","xxx")}
+HOME_TILES["xxx"] = SECTIONS["xxx"]
 HOME_TILES["games"] = ("Games","ActivateWindow(Games)","game")
 NAV = [
     ("Movies", "RunScript(script.mobland.setup,launch,movies)"),
@@ -245,7 +246,7 @@ def new_home(path):
         if focus:gold_pulse(lay,0,0,271,224)
     label(root,"Assign an add-on in Mobland Hub to display its content here.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget)) + !String.IsEqual(Container(9000).ListItem.Property(streaming),true) + String.IsEmpty(Container(9000).ListItem.Property(special))")
     label(root,"12 offline games  •  Classic games  •  Retro console emulators",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),games)")
-    label(root,"Private media and bookmarks • PIN required",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),xxx)")
+    label(root,"Assigned add-on • Your own videos and bookmarks",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),xxx)")
     label(root,"Select the tile to open the official app. Link an installed Kodi add-on for widgets.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget)) + String.IsEqual(Container(9000).ListItem.Property(streaming),true)")
     # Empty-state notices must reflect a missing or empty directory, not fabricate media.
     label(root,"Loading the assigned add-on…",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible=empty+" + Container(9200).IsUpdating")

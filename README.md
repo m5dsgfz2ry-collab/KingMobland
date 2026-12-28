@@ -1,4 +1,4 @@
-# MOBLAND MEDIA CENTER — Royal Platinum 2.5.0
+# MOBLAND MEDIA CENTER — Royal Platinum 2.6.0
 For Kodi 21 Omega (21.3 recommended). Royal Platinum home with Netflix and Prime Video account shortcuts and automatic assigned-add-on widgets.
 
 ## Official update repository
@@ -6,7 +6,7 @@ This release is hosted at https://github.com/m5dsgfz2ry-collab/KingMobland. If y
 
 ## Update existing Mobland
 1. Install the new repository ZIP from Kodi's **Install from zip file** screen. Keep the same add-on ID; do not uninstall the old setup, reset Kodi or erase profile files.
-2. In **Add-ons → Install from repository → MOBLAND MEDIA CENTER Repository → Program add-ons → Mobland Media Center Setup**, choose v2.5.0. If installed, select **Versions** and choose the new version from the repository, not local cache.
+2. In **Add-ons → Install from repository → MOBLAND MEDIA CENTER Repository → Program add-ons → Mobland Media Center Setup**, choose v2.6.0. If installed, select **Versions** and choose the new version from the repository, not local cache.
 3. Enable native automatic updates in Kodi and for the setup add-on. New releases are checked roughly every 15 minutes at idle. No forced installation.
 4. Existing skin, home mappings, free-TV/EPG settings and addon authorisations are preserved. Fresh installs can run Complete setup. To rebuild a skin, switch to Estuary first.
 
@@ -20,10 +20,10 @@ Third-party add-ons with entirely custom windows or external apps may not inheri
 ## Home widgets
 Open **Mobland Hub → Customise home section links** and assign an installed enabled add-on or a saved Kodi favourite folder to a section. Highlight that tile on Home: Kodi loads up to 12 items from the assigned directory, including folders and playable entries the add-on returns. If its root has only category folders or does not provide useful directory items, open the add-on, save the desired folder as a Kodi favourite, then use **Choose widget folder for a section**. A disabled or missing add-on clears its widget. Native Kodi shortcuts and external applications remain shortcuts rather than invented widget feeds. No media is scraped or hosted by Mobland; use authorized sources only.
 
-## XXX private media and bookmarks (2.5.0)
-The XXX tile replaces Phone in the same home-screen position, with a gold lock icon. It shows no private previews or widgets. On first use, create and confirm your own 6–8 digit PIN; there is no default PIN. Each entry requires the PIN, with a one-minute delay after five incorrect attempts. Choose your own local video using Kodi's file picker, or manually add, open or remove your own HTTPS bookmarks. An installed compatible TV browser is required to open a bookmark on Shield. You can also change the PIN or lock and exit. No sites, content feeds, scraping, media downloads or passwords are provided.
+## XXX add-on and media menu (2.6.0)
+The XXX tile now opens without a PIN. Choose **Assign / change installed add-on → Link installed video add-on** and select an enabled video add-on already installed in Kodi, or link an existing Kodi Favourite folder. Choose **Open assigned add-on** to launch it. You can also assign the section through Mobland Hub → Customise home section links. Only this section's link is changed; no third-party repositories, sites, scraped feeds, or content are supplied. Choose Remove assigned add-on to clear the shortcut without uninstalling anything. No XXX previews or widgets are fetched on Home.
 
-The salted PIN hash and bookmark list stay in your local Kodi add-on profile. The PIN limits access to this menu only; the bookmark list and media files are not encrypted, and Kodi or browser history may be accessible elsewhere. Do not save credentials or private tokens in URLs. The setup does not inspect other browser or add-on data. Physical Shield playback and browser launch still require device testing. Return to idle Home or choose **Apply / repair Royal Platinum skin** in the Hub. All other add-ons, profiles, section mappings, themes and game links are retained.
+You can still select your own local videos and add, open or remove your own HTTPS bookmarks. The old PIN hash, salt and lockout fields are discarded when you first open XXX; the bookmark list remains. Anyone with access to Kodi can open this section; local files, bookmarks, playback history and browser history are not encrypted. Return to idle Home or choose **Apply / repair Royal Platinum skin** in the Hub. All other add-ons, profiles, section mappings, themes and game links are retained. Browser and add-on playback still require testing on a physical Shield.
 
 ## Mobland Gaming Centre
 Select **Games** on Royal Platinum Home (or **Mobland Gaming Centre** in the Hub). The included 12 original, offline, silent games use Kodi's D-pad and OK/Select; no external game download or ROM is needed: Crown Quest, Royal Rally, Meteor Patrol, Vault Memory, Crystal Circuit, Lost Relics, Neon Courier, Gold Coast Fishing, Orbit Rescue, Tower Tactics, Crown Code and Royal Lanterns. High scores are stored locally in the setup add-on profile. These are original retro-style titles, not copies of commercial arcade/console games. 

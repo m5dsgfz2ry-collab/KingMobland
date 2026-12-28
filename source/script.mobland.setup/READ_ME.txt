@@ -1,3 +1,7 @@
+ROYAL PLATINUM 2.6.0 — XXX ADD-ON MENU
+XXX opens without a PIN. Choose Assign / change installed add-on to link an already-installed enabled Kodi video add-on or a saved favourite folder, then Open assigned add-on. The existing local videos and bookmarks menu is retained; obsolete PIN fields are removed when the menu is first opened. No home widget previews are loaded for XXX. Anyone with access to Kodi can open the menu. No sites, third-party add-ons, feeds or scraped media are included. Other mappings and accounts are unchanged. Physical Shield operation is not tested.
+
+Previous release notes (historical):
 ROYAL PLATINUM 2.5.0 — XXX PRIVATE MENU
 XXX replaces Phone in the main grid. Create and confirm your own 6–8 digit PIN on first open; no default PIN. Select your own local videos or add, open and remove your own HTTPS bookmarks. No sites, feeds, scraped content or video downloads are bundled. The pin gates this menu, not the device; bookmark storage is not encrypted, and Kodi/browser history may be visible elsewhere. Installed browser compatibility and physical Shield operation require testing. Return to idle Home or select Apply / repair Royal Platinum skin; your existing add-ons, mappings and accounts remain.
 

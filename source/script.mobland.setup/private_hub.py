@@ -1,37 +1,18 @@
 """Local-only private menu for user-selected media and manually added bookmarks."""
-import hashlib,hmac,json,os,re,secrets,tempfile,time,webbrowser
+import json,os,tempfile,webbrowser
 from pathlib import Path
 from urllib.parse import urlsplit,quote
 
 TITLE="MOBLAND | XXX"
 FILE="private_hub.json"
-ROUNDS=240_000
-MAX_ATTEMPTS=5
-COOLDOWN=60
 BROWSERS={"com.phlox.tvwebbrowser":"TV Bro","com.tcl.browser":"BrowseHere",
           "com.internet.tvbrowser":"Browser for Android TV","com.android.chrome":"Chrome",
           "org.mozilla.firefox":"Firefox"}
 ANDROID_APPS="androidapp://sources/apps/"
 VIDEO_EXT={".mp4",".mkv",".avi",".mov",".m4v",".webm",".mpeg",".mpg",".ts",".wmv"}
-WARNING=("This PIN locks this Mobland menu, not the whole device. The bookmark file is stored locally "
-         "without encryption; Kodi playback history, browser history and files may be visible elsewhere. "
-         "Use device and browser privacy controls as needed. No sites or media feeds are supplied.")
-
-def valid_pin(pin):
-    return isinstance(pin,str) and re.fullmatch(r"[0-9]{6,8}",pin) is not None
-
-def derive(pin,salt):
-    return hashlib.pbkdf2_hmac("sha256",pin.encode("ascii"),salt,ROUNDS).hex()
-
-def set_pin(data,pin):
-    if not valid_pin(pin):raise ValueError("invalid PIN")
-    salt=secrets.token_bytes(16)
-    data.update(salt=salt.hex(),pin_hash=derive(pin,salt),failed=0,locked_until=0)
-
-def verify_pin(data,pin):
-    if not valid_pin(pin):return False
-    try:return hmac.compare_digest(data["pin_hash"],derive(pin,bytes.fromhex(data["salt"])))
-    except (KeyError,TypeError,ValueError):return False
+WARNING=("This menu is no longer PIN-protected. Anyone with access to Kodi can open it. "
+         "Bookmarks, Kodi playback history and browser history are not encrypted. "
+         "No sites or media feeds are supplied.")
 
 def valid_url(value):
     # Only direct HTTPS bookmarks provided by the user; no Kodi commands, deep
@@ -50,18 +31,19 @@ def safe_label(value):
 
 def read_state(profile):
     p=Path(profile)/FILE
-    if not p.exists():return None
+    if not p.exists():return {"bookmarks":[]}
     if p.is_symlink() or p.stat().st_size>512_000:raise ValueError("invalid private state")
     data=json.loads(p.read_text(encoding="utf-8"))
-    if (not isinstance(data,dict) or not re.fullmatch(r"[0-9a-f]{32}",str(data.get("salt",""))) or
-        not re.fullmatch(r"[0-9a-f]{64}",str(data.get("pin_hash",""))) or
-        type(data.get("failed")) is not int or data["failed"] not in range(MAX_ATTEMPTS) or
-        type(data.get("locked_until")) not in (int,float) or not isinstance(data.get("bookmarks"),list) or
+    if (not isinstance(data,dict) or not isinstance(data.get("bookmarks"),list) or
         len(data["bookmarks"])>100):raise ValueError("invalid private state")
     for row in data["bookmarks"]:
         if not isinstance(row,dict) or not valid_url(row.get("url")) or not safe_label(row.get("label")):
             raise ValueError("invalid bookmark")
-    return data
+    # Migrate earlier releases without prompting: only retain the bookmark
+    # list, discard obsolete PIN hashes, salts and lockout fields atomically.
+    result={"bookmarks":data["bookmarks"]}
+    if data!=result:save_state(profile,result)
+    return result
 
 def save_state(profile,data):
     profile=Path(profile);profile.mkdir(parents=True,exist_ok=True)
@@ -71,36 +53,6 @@ def save_state(profile,data):
         os.replace(name,profile/FILE)
     finally:
         if os.path.exists(name):os.unlink(name)
-
-def enroll(dialog,ask_pin,data):
-    pin=ask_pin("Create a 6–8 digit private PIN")
-    if not pin:return False
-    if not valid_pin(pin):
-        dialog.ok(TITLE,"Choose a PIN with 6 to 8 digits.");return False
-    if ask_pin("Confirm your private PIN")!=pin:
-        dialog.ok(TITLE,"PINs did not match. Nothing was changed.");return False
-    set_pin(data,pin);return True
-
-def unlock(dialog,profile,ask_pin,now=time.time):
-    try:data=read_state(profile)
-    except (OSError,ValueError,TypeError):
-        dialog.ok(TITLE,"Private settings could not be read. The menu remains locked.");return None
-    if data is None:
-        dialog.ok(TITLE,WARNING)
-        data={"bookmarks":[]}
-        if not enroll(dialog,ask_pin,data):return None
-        save_state(profile,data);return data
-    if now()<data["locked_until"]:
-        dialog.ok(TITLE,"Too many incorrect attempts. Wait one minute before trying again.");return None
-    pin=ask_pin("Enter your private PIN")
-    if not pin:return None
-    if not verify_pin(data,pin):
-        data["failed"]+=1
-        if data["failed"]>=MAX_ATTEMPTS:
-            data["failed"]=0;data["locked_until"]=now()+COOLDOWN
-        save_state(profile,data)
-        dialog.ok(TITLE,"Incorrect PIN. The menu remains locked.");return None
-    data["failed"]=0;data["locked_until"]=0;save_state(profile,data);return data
 
 def open_user_bookmark(dialog,url,is_android,builtin,listdir):
     if not valid_url(url):return
@@ -129,28 +81,36 @@ def own_video(path):
         return p.is_absolute() and p.suffix.lower() in VIDEO_EXT and p.is_file()
     except (OSError,ValueError):return False
 
-def menu(dialog,profile,ask_pin,choose_video,play,open_bookmark):
+def menu(dialog,profile,choose_video,play,open_bookmark,assigned_label,assign,open_assigned):
     try:
-        data=unlock(dialog,profile,ask_pin)
-        if data is None:return
+        data=read_state(profile)
         while True:
-            i=dialog.select(TITLE,["Play your own local video","Open a saved bookmark","Add your own HTTPS bookmark",
-                                   "Remove a bookmark","Change PIN","Privacy information","Lock & exit"])
-            if i<0 or i==6:return
+            label=safe_label(assigned_label())
+            options=["Open assigned add-on"+(" • "+label if label else " (not assigned)"),
+                     "Assign / change installed add-on",
+                     "Play your own local video","Open a saved bookmark","Add your own HTTPS bookmark",
+                     "Remove a bookmark","Privacy information","Exit"]
+            i=dialog.select(TITLE,options)
+            if i<0 or i==7:return
             if i==0:
+                if label:
+                    if open_assigned():return
+                else:assign()
+            elif i==1:assign()
+            elif i==2:
                 p=choose_video()
                 if not p:continue
-                if own_video(p):play(p);return  # leaving the menu ends this unlocked session
+                if own_video(p):play(p);return
                 dialog.ok(TITLE,"Choose a video file from your own local storage.")
-            elif i in (1,3):
+            elif i in (3,5):
                 rows=data["bookmarks"]
                 if not rows:dialog.ok(TITLE,"No bookmarks saved. Use Add your own HTTPS bookmark.");continue
                 j=dialog.select(TITLE,[safe_label(row["label"]) for row in rows])
                 if j<0 or j>=len(rows):continue
-                if i==1:open_bookmark(rows[j]["url"]);return
+                if i==3:open_bookmark(rows[j]["url"]);return
                 if dialog.yesno(TITLE,"Remove this bookmark?"):
                     del rows[j];save_state(profile,data)
-            elif i==2:
+            elif i==4:
                 if len(data["bookmarks"])>=100:dialog.ok(TITLE,"Remove a bookmark before adding another.");continue
                 url=dialog.input("Enter your own HTTPS bookmark")
                 if not url:continue
@@ -158,11 +118,6 @@ def menu(dialog,profile,ask_pin,choose_video,play,open_bookmark):
                 label=safe_label(dialog.input("Bookmark name"))
                 if not label:continue
                 data["bookmarks"].append({"label":label,"url":url});save_state(profile,data)
-            elif i==4:
-                if verify_pin(data,ask_pin("Confirm current PIN")):
-                    if enroll(dialog,ask_pin,data):save_state(profile,data);dialog.ok(TITLE,"PIN changed.");return
-                else:
-                    dialog.ok(TITLE,"Incorrect PIN. The menu is locked.");return
-            elif i==5:dialog.ok(TITLE,WARNING)
+            elif i==6:dialog.ok(TITLE,WARNING)
     except (OSError,ValueError,TypeError):
-        dialog.ok(TITLE,"Private menu could not complete the operation. It has been locked.")
+        dialog.ok(TITLE,"The menu could not complete the operation. No automatic reset was performed.")

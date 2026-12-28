@@ -99,7 +99,7 @@ def apply_royal():
 
 def widget_folder():
     d=xbmcgui.Dialog()
-    keys=list(SECTIONS)
+    keys=[k for k in SECTIONS if k!="xxx"]
     i=d.select("Mobland | Choose widget section",[SECTIONS[k][0] for k in keys])
     if i<0:return
     key=keys[i]
@@ -367,6 +367,7 @@ def choose_section(key=None):
         key=keys[selected]
     title,_,content=SECTIONS[key]
     options=["Use Kodi default","Link installed "+content+" add-on","Link a saved Kodi favourite"]
+    if key=="xxx":options[0]="Remove assigned add-on (keep menu, bookmarks and videos)"
     if key in SERVICES:options[0]="Use "+MEDIA_DEFAULTS[key]["label"]
     elif key in MEDIA_DEFAULTS:options.append("Use "+MEDIA_DEFAULTS[key]["label"])
     pick=d.select("Link "+title,options)
@@ -402,10 +403,11 @@ def choose_section(key=None):
         if sel<0:return False
         links[key]={"label":usable[sel][0],"url":usable[sel][1]}
     save_json("sections.json",links)
-    d.notification(TITLE,title+" shortcut and home widget saved",xbmcgui.NOTIFICATION_INFO,3000)
+    d.notification(TITLE,title+(" shortcut saved" if key=="xxx" else " shortcut and home widget saved"),xbmcgui.NOTIFICATION_INFO,3000)
     return True
 
 def launch(key):
+    if key=="xxx":private_menu();return
     if key not in SECTIONS:return
     title,action,content=SECTIONS[key]
     route=effective_route(key)
@@ -479,7 +481,7 @@ def hub():
        "Royal Platinum skin status",
        "Netflix & Prime Video account centre",
        "Mobland Gaming Centre",
-       "XXX (private media & bookmarks)",
+       "XXX (add-on, videos & bookmarks)",
     ]
     pick=d.select("MOBLAND MEDIA CENTER | Hub "+VERSION,items)
     if pick==0:complete()
@@ -513,13 +515,19 @@ def hub():
 def private_menu():
     from private_hub import menu, open_user_bookmark
     d=xbmcgui.Dialog()
-    def ask_pin(heading):
-        return d.input(heading,type=xbmcgui.INPUT_ALPHANUM,option=xbmcgui.ALPHANUM_HIDE_INPUT)
     def choose_video():
         path=d.browseSingle(1,"Choose your own local video","files",".mp4|.mkv|.avi|.mov|.m4v|.webm|.mpeg|.mpg|.ts|.wmv")
         return translate(path) if path else ""
-    menu(d,profile(),ask_pin,choose_video,lambda p:xbmc.Player().play(p),
-         lambda url:open_user_bookmark(d,url,android_tv(),xbmc.executebuiltin,xbmcvfs.listdir))
+    def assigned_label():
+        route=effective_route("xxx")
+        ident=plugin_target(route.get("url"))
+        return route.get("label") or ident if ident else ""
+    def open_assigned():
+        from section_shortcut import open_video_shortcut
+        return open_video_shortcut(d,effective_route("xxx"),addon_details,rpc)
+    menu(d,profile(),choose_video,lambda p:xbmc.Player().play(p),
+         lambda url:open_user_bookmark(d,url,android_tv(),xbmc.executebuiltin,xbmcvfs.listdir),
+         assigned_label,lambda:choose_section("xxx"),open_assigned)
 
 def gaming_menu():
     from retro_hub import menu
