@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
 SRC=ROOT/'source'/'script.mobland.setup'
 sys.path.insert(0,str(SRC))
-from skin_builder import SKIN_ID,MARKER,new_home,SECTIONS,parse
+from skin_builder import SKIN_ID,MARKER,new_home,SECTIONS,HOME_TILES,parse
 from platinum_upgrade import apply_platinum,verify,STAMP
 from widgets import routes,publish
 from test_dialog_theme import SHARED,FONT,CONTEXT
@@ -42,8 +42,9 @@ class Widgets(unittest.TestCase):
             p=Path(d)/"Home.xml";new_home(p);r=parse(p).getroot()
             panel=r.find(".//control[@id='9000']")
             self.assertEqual(len(panel.findall("content/item")),10)
-            for key,item in zip(SECTIONS,panel.findall("content/item")):
-                self.assertIn(key,item.find("property[@name='widget']").text)
+            for key,item in zip(HOME_TILES,panel.findall("content/item")):
+                if key in ("games","tiktok"):self.assertIsNone(item.find("property[@name='widget']"))
+                else:self.assertIn(key,item.find("property[@name='widget']").text)
                 self.assertIn(key,item.findtext("onclick"))
             widget=r.find(".//control[@id='9200']/content")
             self.assertEqual(widget.get("limit"),"12")
@@ -66,7 +67,7 @@ class Widgets(unittest.TestCase):
             self.assertIn("custom layout",apply_platinum(addons,SRC/"resources"))
             self.assertEqual(apply_platinum(addons,SRC/"resources",force=True),"updated")
             self.assertTrue(verify(skin));self.assertTrue((skin/STAMP).is_file())
-            self.assertEqual((skin/"mobland-platinum-backup-2.2.0/xml/Home.xml").read_bytes(),old)
+            self.assertEqual((skin/"mobland-platinum-backup-2.3.0/xml/Home.xml").read_bytes(),old)
             self.assertEqual((profile/"sections.json").read_bytes(),original)
             self.assertEqual((other/"addon.xml").read_text(),"other")
             self.assertEqual(apply_platinum(addons,SRC/"resources"),"current")

@@ -1,3 +1,6 @@
+ROYAL PLATINUM 2.3.0 — TIKTOK & HOME TAB SWAP
+Games and TikTok occupy the main-grid positions formerly held by Pictures and Videos. Pictures and Videos are now bottom shortcuts and retain the assigned add-on routes. The TikTok menu links to the official website, LIVE and your public profile. On Shield install TV Bro through the Google Play prompt; website video and sign-in availability depend on browser and TikTok. Mobland stores only an optional public username and browser confirmation. No passwords or account tokens are collected. Update and return to idle Home, or use Apply / repair Royal Platinum skin. Existing add-ons and profiles are preserved.
+
 ROYAL PLATINUM 2.2.0 — GAMING CENTRE
 Games on Home now opens Mobland Gaming Centre. It includes 12 original offline D-pad/OK games, local high scores, three official standalone game installation/launch shortcuts and eight retro console emulator installation shortcuts. No commercial ROMs, firmware or music are bundled. Users supply authorized files for emulation; Kodi chooses compatible platform clients. After updating, return to Home at idle or use Apply / repair Royal Platinum skin. Existing add-ons, profiles and streaming accounts are retained.
 

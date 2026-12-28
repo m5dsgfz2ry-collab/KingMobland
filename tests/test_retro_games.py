@@ -60,7 +60,7 @@ class Retro(unittest.TestCase):
             self.assertTrue(g.won)
     def test_home_action(self):
         with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/"Home.xml";new_home(p);control=parse(p).getroot().find(".//control[@id='9300']")
+            p=Path(d)/"Home.xml";new_home(p);root=parse(p).getroot();control=next(x for x in root.findall(".//control[@id='9000']/content/item") if x.findtext("label")=="Games")
             self.assertEqual(control.findtext("onclick"),"RunScript(script.mobland.setup,games)")
             self.assertIn("ActivateWindow(Games)",[x.text for x in control.findall("onclick")])
     def test_hub_scores_and_catalog(self):

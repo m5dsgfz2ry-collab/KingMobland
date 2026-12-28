@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 SKIN_ID = "skin.mobland.media"
 SKIN_NAME = "Mobland Media Center"
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 MARKER = "mobland-build.txt"
 PALETTE = {
     "primary_background": "FF15120F",
@@ -76,6 +76,9 @@ SECTIONS = {
     "videos": ("Videos", "ActivateWindow(Videos,root,return)", "video"),
     "pictures": ("Pictures", "ActivateWindow(Pictures)", "image"),
 }
+HOME_TILES = {k:v for k,v in SECTIONS.items() if k not in ("videos","pictures")}
+HOME_TILES["tiktok"] = ("TikTok","ActivateWindow(addonbrowser)","social")
+HOME_TILES["games"] = ("Games","ActivateWindow(Games)","game")
 NAV = [
     ("Movies", "RunScript(script.mobland.setup,launch,movies)"),
     ("TV Shows", "RunScript(script.mobland.setup,launch,tv)"),
@@ -209,15 +212,19 @@ def new_home(path):
         label(lay,"$INFO[ListItem.Label]",4,83,207,58,"fontMoblandTile","mobland_gold" if focus else "white","center")
         if focus:gold_pulse(lay,0,0,215,155)
     items=child(panel,"content")
-    for key,(name,default,kind) in SECTIONS.items():
+    for key,(name,default,kind) in HOME_TILES.items():
         item=child(items,"item")
         child(item,"label",name)
         child(item,"icon",media("platinum-icon-"+key+".png"))
-        child(item,"onclick","RunScript(script.mobland.setup,launch,"+key+")",condition="System.HasAddon(script.mobland.setup)")
+        action="RunScript(script.mobland.setup,"+key+")" if key in ("games","tiktok") else "RunScript(script.mobland.setup,launch,"+key+")"
+        child(item,"onclick",action,condition="System.HasAddon(script.mobland.setup)")
         child(item,"onclick",default,condition="!System.HasAddon(script.mobland.setup)")
         if key in ("netflix","prime"):child(item,"property","true",name="streaming")
-        for k,v in (("widget","path"),("target","target"),("source","label")):
-            child(item,"property","$INFO[Window(Home).Property(Mobland.Widget."+key+"."+v+")]",name=k)
+        if key in ("games","tiktok"):
+            child(item,"property",key,name="special")
+        else:
+            for k,v in (("widget","path"),("target","target"),("source","label")):
+                child(item,"property","$INFO[Window(Home).Property(Mobland.Widget."+key+"."+v+")]",name=k)
     picture(root,"line.png",110,608,1700,2)
     label(root,"$INFO[Container(9000).ListItem.Label]  •  $INFO[Container(9000).ListItem.Property(source)]",110,623,1700,43,"fontMoblandNav","mobland_gold",visible="!String.IsEmpty(Container(9000).ListItem.Property(widget))")
     label(root,"$INFO[Container(9000).ListItem.Label]",110,623,1700,43,"fontMoblandNav","mobland_gold",visible="String.IsEmpty(Container(9000).ListItem.Property(widget))")
@@ -236,18 +243,20 @@ def new_home(path):
         l=label(lay,"$INFO[ListItem.Label]",13,170,245,43,"fontMoblandWidget","white","center")
         child(l,"scroll","true")
         if focus:gold_pulse(lay,0,0,271,224)
-    label(root,"Assign an add-on in Mobland Hub to display its content here.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget)) + !String.IsEqual(Container(9000).ListItem.Property(streaming),true)")
+    label(root,"Assign an add-on in Mobland Hub to display its content here.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget)) + !String.IsEqual(Container(9000).ListItem.Property(streaming),true) + String.IsEmpty(Container(9000).ListItem.Property(special))")
+    label(root,"12 offline games  •  Classic games  •  Retro console emulators",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),games)")
+    label(root,"Official TikTok videos, LIVE and your profile • Browser and casting options",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),tiktok)")
     label(root,"Select the tile to open the official app. Link an installed Kodi add-on for widgets.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget)) + String.IsEqual(Container(9000).ListItem.Property(streaming),true)")
     # Empty-state notices must reflect a missing or empty directory, not fabricate media.
     label(root,"Loading the assigned add-on…",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible=empty+" + Container(9200).IsUpdating")
     label(root,"No items returned. Open this section or choose a widget folder in Mobland Hub.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible=empty+" + !Container(9200).IsUpdating")
     picture(root,"line.png",110,947,1700,2)
-    footer=[("Games","RunScript(script.mobland.setup,games)"),("Radio","ActivateWindow(RadioChannels)"),("Mobland Hub","RunScript(script.mobland.setup,hub)"),("File manager","ActivateWindow(filemanager)"),("System info","ActivateWindow(systeminfo)"),("Power","ActivateWindow(shutdownmenu)")]
+    footer=[("Pictures","RunScript(script.mobland.setup,launch,pictures)"),("Videos","RunScript(script.mobland.setup,launch,videos)"),("Radio","ActivateWindow(RadioChannels)"),("Mobland Hub","RunScript(script.mobland.setup,hub)"),("File manager","ActivateWindow(filemanager)"),("System info","ActivateWindow(systeminfo)"),("Power","ActivateWindow(shutdownmenu)")]
     for i,(name,action) in enumerate(footer):
-        btn=button(root,9300+i,name,action,110+284*i,963,270,65,9000,9100,9300+(i-1)%6,9300+(i+1)%6,True)
-        if i==0:
+        btn=button(root,9300+i,name,action,110+244*i,963,230,65,9000,9100,9300+(i-1)%7,9300+(i+1)%7,True)
+        if i in (0,1):
             btn.find("onclick").set("condition","System.HasAddon(script.mobland.setup)")
-            child(btn,"onclick","ActivateWindow(Games)",condition="!System.HasAddon(script.mobland.setup)")
+            child(btn,"onclick",SECTIONS["pictures" if i==0 else "videos"][1],condition="!System.HasAddon(script.mobland.setup)")
     write(ET.ElementTree(window),path)
 
 def patch_colors(path):
@@ -430,7 +439,7 @@ def customize_skin(directory, resource_dir):
         parse(path)
     from platinum_upgrade import STAMP, verify
     if not verify(directory):raise ValueError("Royal Platinum verification failed")
-    (directory/STAMP).write_text("Royal Platinum 2.2.0; verified\n",encoding="utf-8")
+    (directory/STAMP).write_text("Royal Platinum 2.3.0; verified\n",encoding="utf-8")
     return {"xml_files":len(xfiles),"dialogs":sum("dialog" in p.name.lower() for p in xfiles)}
 
 def install_skin(base, addons_dir, resource_dir, copy_tree=None):

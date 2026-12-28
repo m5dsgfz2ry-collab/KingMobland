@@ -1,4 +1,4 @@
-# MOBLAND MEDIA CENTER — Royal Platinum 2.2.0
+# MOBLAND MEDIA CENTER — Royal Platinum 2.3.0
 For Kodi 21 Omega (21.3 recommended). Royal Platinum home with Netflix and Prime Video account shortcuts and automatic assigned-add-on widgets.
 
 ## Official update repository
@@ -6,11 +6,11 @@ This release is hosted at https://github.com/m5dsgfz2ry-collab/KingMobland. If y
 
 ## Update existing Mobland
 1. Install the new repository ZIP from Kodi's **Install from zip file** screen. Keep the same add-on ID; do not uninstall the old setup, reset Kodi or erase profile files.
-2. In **Add-ons → Install from repository → MOBLAND MEDIA CENTER Repository → Program add-ons → Mobland Media Center Setup**, choose v2.2.0. If installed, select **Versions** and choose the new version from the repository, not local cache.
+2. In **Add-ons → Install from repository → MOBLAND MEDIA CENTER Repository → Program add-ons → Mobland Media Center Setup**, choose v2.3.0. If installed, select **Versions** and choose the new version from the repository, not local cache.
 3. Enable native automatic updates in Kodi and for the setup add-on. New releases are checked roughly every 15 minutes at idle. No forced installation.
 4. Existing skin, home mappings, free-TV/EPG settings and addon authorisations are preserved. Fresh installs can run Complete setup. To rebuild a skin, switch to Estuary first.
 
-## Royal Platinum theme (2.2.0)
+## Royal Platinum theme (2.3.0)
 A warm metallic gold border pulses gently around Kodi's built-in dialog panels, including standard popups, lists, confirmation boxes, settings, notifications, keyboard, sliders and media information. The existing black/gold look remains. Titles, dialog buttons and home navigation use the bundled Cormorant Garamond Bold serif; regular body text stays readable in Lato. The optional Arial body font is retained; Mobland-specific royal titles remain ornate in both font sets. Invisible playback input overlays and boxless spinner/volume indicators are not decorated.
 
 After the setup update, return to Mobland Home with playback stopped. The local service applies the visual changes once and reloads the skin when idle; original XML files are backed up under the Mobland skin folder. No home mappings or account settings are changed. If automatic application is unavailable, open Mobland Hub and choose **Apply / repair Royal Platinum skin**. Check **Royal Platinum skin status** to confirm the active skin and installed files. If that fails, temporarily switch to Estuary and choose Build or update Mobland skin only in the Hub. Use **Toggle gold border pulse (animated / steady)** in the Hub to reduce motion.
@@ -19,6 +19,9 @@ Third-party add-ons with entirely custom windows or external apps may not inheri
 
 ## Home widgets
 Open **Mobland Hub → Customise home section links** and assign an installed enabled add-on or a saved Kodi favourite folder to a section. Highlight that tile on Home: Kodi loads up to 12 items from the assigned directory, including folders and playable entries the add-on returns. If its root has only category folders or does not provide useful directory items, open the add-on, save the desired folder as a Kodi favourite, then use **Choose widget folder for a section**. A disabled or missing add-on clears its widget. Native Kodi shortcuts and external applications remain shortcuts rather than invented widget feeds. No media is scraped or hosted by Mobland; use authorized sources only.
+
+## TikTok and new home layout (2.3.0)
+Games and TikTok occupy the former Pictures and Videos positions in the main grid. Pictures and Videos are bottom shortcuts and retain their assigned add-on routes; the large main-grid widget row serves the remaining media tiles. The TikTok menu opens the official TikTok website, LIVE page or your public profile. On Shield, use TV Bro (the user installs it via Google Play if needed); on desktop, Mobland attempts to use the default browser. Set only your public TikTok username in the menu. Authentication occurs solely on the official website, and Mobland does not scrape posts, copy tokens or read private account data. TikTok discontinued its dedicated TV app; browser video, LIVE and sign-in compatibility can vary. Casting instructions are available for supported phones and Shield. No passwords are stored.
 
 ## Mobland Gaming Centre
 Select **Games** on Royal Platinum Home (or **Mobland Gaming Centre** in the Hub). The included 12 original, offline, silent games use Kodi's D-pad and OK/Select; no external game download or ROM is needed: Crown Quest, Royal Rally, Meteor Patrol, Vault Memory, Crystal Circuit, Lost Relics, Neon Courier, Gold Coast Fishing, Orbit Rescue, Tower Tactics, Crown Code and Royal Lanterns. High scores are stored locally in the setup add-on profile. These are original retro-style titles, not copies of commercial arcade/console games. 
