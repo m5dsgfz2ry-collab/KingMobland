@@ -1,3 +1,6 @@
+ROYAL PLATINUM 2.2.0 — GAMING CENTRE
+Games on Home now opens Mobland Gaming Centre. It includes 12 original offline D-pad/OK games, local high scores, three official standalone game installation/launch shortcuts and eight retro console emulator installation shortcuts. No commercial ROMs, firmware or music are bundled. Users supply authorized files for emulation; Kodi chooses compatible platform clients. After updating, return to Home at idle or use Apply / repair Royal Platinum skin. Existing add-ons, profiles and streaming accounts are retained.
+
 ROYAL PLATINUM 2.1.0 — STREAMING ACCOUNT SHORTCUTS
 New Netflix and Prime Video home tiles launch official Android TV apps (install with Google Play if needed). On desktop, the official websites are opened where possible. Sign in inside each provider, never in Mobland. Existing app sessions are retained. Account centre in Mobland Hub offers store and Kodi section-link options. Only assigned enabled Kodi add-on folders can provide home widgets. Existing add-ons and profile mappings are not reset. Update the setup add-on and return to Home, or use Apply / repair Royal Platinum skin.
 

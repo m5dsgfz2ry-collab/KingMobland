@@ -478,6 +478,7 @@ def hub():
        "Choose widget folder for a section",
        "Royal Platinum skin status",
        "Netflix & Prime Video account centre",
+       "Mobland Gaming Centre",
     ]
     pick=d.select("MOBLAND MEDIA CENTER | Hub "+VERSION,items)
     if pick==0:complete()
@@ -505,10 +506,16 @@ def hub():
     elif pick==16:widget_folder()
     elif pick==17:d.textviewer(TITLE,layout_status(addons_dir(),xbmc.getSkinDir()))
     elif pick==18:streaming_menu()
+    elif pick==19:gaming_menu()
+
+def gaming_menu():
+    from retro_hub import menu
+    menu(profile(),addon_details,xbmc.executebuiltin)
 
 if __name__=="__main__":
     args=sys.argv[1:]
     if len(args)>=2 and args[0]=="launch":launch(args[1])
     elif len(args)>=2 and args[0]=="assign":choose_section(args[1])
     elif args and args[0]=="widgets":sync_widgets()
+    elif args and args[0]=="games":gaming_menu()
     else:hub()

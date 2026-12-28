@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 SKIN_ID = "skin.mobland.media"
 SKIN_NAME = "Mobland Media Center"
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 MARKER = "mobland-build.txt"
 PALETTE = {
     "primary_background": "FF15120F",
@@ -242,9 +242,12 @@ def new_home(path):
     label(root,"Loading the assigned add-on…",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible=empty+" + Container(9200).IsUpdating")
     label(root,"No items returned. Open this section or choose a widget folder in Mobland Hub.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible=empty+" + !Container(9200).IsUpdating")
     picture(root,"line.png",110,947,1700,2)
-    footer=[("Games","ActivateWindow(Games)"),("Radio","ActivateWindow(RadioChannels)"),("Mobland Hub","RunScript(script.mobland.setup,hub)"),("File manager","ActivateWindow(filemanager)"),("System info","ActivateWindow(systeminfo)"),("Power","ActivateWindow(shutdownmenu)")]
+    footer=[("Games","RunScript(script.mobland.setup,games)"),("Radio","ActivateWindow(RadioChannels)"),("Mobland Hub","RunScript(script.mobland.setup,hub)"),("File manager","ActivateWindow(filemanager)"),("System info","ActivateWindow(systeminfo)"),("Power","ActivateWindow(shutdownmenu)")]
     for i,(name,action) in enumerate(footer):
-        button(root,9300+i,name,action,110+284*i,963,270,65,9000,9100,9300+(i-1)%6,9300+(i+1)%6,True)
+        btn=button(root,9300+i,name,action,110+284*i,963,270,65,9000,9100,9300+(i-1)%6,9300+(i+1)%6,True)
+        if i==0:
+            btn.find("onclick").set("condition","System.HasAddon(script.mobland.setup)")
+            child(btn,"onclick","ActivateWindow(Games)",condition="!System.HasAddon(script.mobland.setup)")
     write(ET.ElementTree(window),path)
 
 def patch_colors(path):
@@ -427,7 +430,7 @@ def customize_skin(directory, resource_dir):
         parse(path)
     from platinum_upgrade import STAMP, verify
     if not verify(directory):raise ValueError("Royal Platinum verification failed")
-    (directory/STAMP).write_text("Royal Platinum 2.1.0; verified\n",encoding="utf-8")
+    (directory/STAMP).write_text("Royal Platinum 2.2.0; verified\n",encoding="utf-8")
     return {"xml_files":len(xfiles),"dialogs":sum("dialog" in p.name.lower() for p in xfiles)}
 
 def install_skin(base, addons_dir, resource_dir, copy_tree=None):
