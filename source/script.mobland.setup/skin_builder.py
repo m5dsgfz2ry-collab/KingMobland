@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 SKIN_ID = "skin.mobland.media"
 SKIN_NAME = "Mobland Media Center"
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 MARKER = "mobland-build.txt"
 PALETTE = {
     "primary_background": "FF15120F",
@@ -77,7 +77,7 @@ SECTIONS = {
     "pictures": ("Pictures", "ActivateWindow(Pictures)", "image"),
 }
 HOME_TILES = {k:v for k,v in SECTIONS.items() if k not in ("videos","pictures")}
-HOME_TILES["phone"] = ("Phone","ActivateWindow(Programs)","casting")
+HOME_TILES["xxx"] = ("XXX","ActivateWindow(Programs)","private")
 HOME_TILES["games"] = ("Games","ActivateWindow(Games)","game")
 NAV = [
     ("Movies", "RunScript(script.mobland.setup,launch,movies)"),
@@ -216,11 +216,11 @@ def new_home(path):
         item=child(items,"item")
         child(item,"label",name)
         child(item,"icon",media("platinum-icon-"+key+".png"))
-        action="RunScript(script.mobland.setup,"+key+")" if key in ("games","phone") else "RunScript(script.mobland.setup,launch,"+key+")"
+        action="RunScript(script.mobland.setup,"+key+")" if key in ("games","xxx") else "RunScript(script.mobland.setup,launch,"+key+")"
         child(item,"onclick",action,condition="System.HasAddon(script.mobland.setup)")
         child(item,"onclick",default,condition="!System.HasAddon(script.mobland.setup)")
         if key in ("netflix","prime"):child(item,"property","true",name="streaming")
-        if key in ("games","phone"):
+        if key in ("games","xxx"):
             child(item,"property",key,name="special")
         else:
             for k,v in (("widget","path"),("target","target"),("source","label")):
@@ -245,7 +245,7 @@ def new_home(path):
         if focus:gold_pulse(lay,0,0,271,224)
     label(root,"Assign an add-on in Mobland Hub to display its content here.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget)) + !String.IsEqual(Container(9000).ListItem.Property(streaming),true) + String.IsEmpty(Container(9000).ListItem.Property(special))")
     label(root,"12 offline games  •  Classic games  •  Retro console emulators",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),games)")
-    label(root,"Mirror your iPhone • Scan a pairing QR code or use AirPlay",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),phone)")
+    label(root,"Private media and bookmarks • PIN required",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),xxx)")
     label(root,"Select the tile to open the official app. Link an installed Kodi add-on for widgets.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget)) + String.IsEqual(Container(9000).ListItem.Property(streaming),true)")
     # Empty-state notices must reflect a missing or empty directory, not fabricate media.
     label(root,"Loading the assigned add-on…",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible=empty+" + Container(9200).IsUpdating")

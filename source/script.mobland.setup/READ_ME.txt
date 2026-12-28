@@ -1,3 +1,7 @@
+ROYAL PLATINUM 2.5.0 — XXX PRIVATE MENU
+XXX replaces Phone in the main grid. Create and confirm your own 6–8 digit PIN on first open; no default PIN. Select your own local videos or add, open and remove your own HTTPS bookmarks. No sites, feeds, scraped content or video downloads are bundled. The pin gates this menu, not the device; bookmark storage is not encrypted, and Kodi/browser history may be visible elsewhere. Installed browser compatibility and physical Shield operation require testing. Return to idle Home or select Apply / repair Royal Platinum skin; your existing add-ons, mappings and accounts remain.
+
+Previous release notes (historical):
 ROYAL PLATINUM 2.4.0 — PHONE MIRRORING
 Phone replaces TikTok in the main grid. Select Phone > Scan QR code to mirror iPhone. Install AirDroid Cast TV on Shield via Google Play and AirDroid Cast on iPhone. Connect both devices to the same home network, launch the TV receiver, scan its pairing QR in the iPhone app, approve pairing if prompted and tap Start Broadcast. Optional AirScreen receiver supports native iPhone Control Centre > Screen Mirroring. External receivers handle all pairing and may impose ads, fees or device/content restrictions. No QR, screen data or credentials are collected by Mobland. Return to idle Home or use Apply / repair Royal Platinum skin; all previous add-ons, profiles and section mappings remain. Physical Shield pairing is not tested.
 

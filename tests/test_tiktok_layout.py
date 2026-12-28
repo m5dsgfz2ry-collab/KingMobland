@@ -26,8 +26,8 @@ class TikTok(unittest.TestCase):
             p=Path(d)/"Home.xml";new_home(p);root=parse(p).getroot()
             items=root.findall(".//control[@id='9000']/content/item")
             self.assertEqual(len(items),10)
-            self.assertEqual([x.findtext("label") for x in items][-2:],["Phone","Games"])
-            self.assertEqual(items[-2].findtext("onclick"),"RunScript(script.mobland.setup,phone)")
+            self.assertEqual([x.findtext("label") for x in items][-2:],["XXX","Games"])
+            self.assertEqual(items[-2].findtext("onclick"),"RunScript(script.mobland.setup,xxx)")
             self.assertEqual(items[-1].findtext("onclick"),"RunScript(script.mobland.setup,games)")
             for id,key in (("9300","pictures"),("9301","videos")):
                 el=root.find(".//control[@id='"+id+"']")

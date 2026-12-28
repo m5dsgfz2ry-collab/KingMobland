@@ -43,7 +43,7 @@ class Widgets(unittest.TestCase):
             panel=r.find(".//control[@id='9000']")
             self.assertEqual(len(panel.findall("content/item")),10)
             for key,item in zip(HOME_TILES,panel.findall("content/item")):
-                if key in ("games","phone"):self.assertIsNone(item.find("property[@name='widget']"))
+                if key in ("games","xxx"):self.assertIsNone(item.find("property[@name='widget']"))
                 else:self.assertIn(key,item.find("property[@name='widget']").text)
                 self.assertIn(key,item.findtext("onclick"))
             widget=r.find(".//control[@id='9200']/content")
@@ -67,7 +67,7 @@ class Widgets(unittest.TestCase):
             self.assertIn("custom layout",apply_platinum(addons,SRC/"resources"))
             self.assertEqual(apply_platinum(addons,SRC/"resources",force=True),"updated")
             self.assertTrue(verify(skin));self.assertTrue((skin/STAMP).is_file())
-            self.assertEqual((skin/"mobland-platinum-backup-2.4.0/xml/Home.xml").read_bytes(),old)
+            self.assertEqual((skin/"mobland-platinum-backup-2.5.0/xml/Home.xml").read_bytes(),old)
             self.assertEqual((profile/"sections.json").read_bytes(),original)
             self.assertEqual((other/"addon.xml").read_text(),"other")
             self.assertEqual(apply_platinum(addons,SRC/"resources"),"current")

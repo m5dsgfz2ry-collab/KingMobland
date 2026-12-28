@@ -479,7 +479,7 @@ def hub():
        "Royal Platinum skin status",
        "Netflix & Prime Video account centre",
        "Mobland Gaming Centre",
-       "Phone (iPhone screen mirroring)",
+       "XXX (private media & bookmarks)",
     ]
     pick=d.select("MOBLAND MEDIA CENTER | Hub "+VERSION,items)
     if pick==0:complete()
@@ -508,11 +508,18 @@ def hub():
     elif pick==17:d.textviewer(TITLE,layout_status(addons_dir(),xbmc.getSkinDir()))
     elif pick==18:streaming_menu()
     elif pick==19:gaming_menu()
-    elif pick==20:phone_menu()
+    elif pick==20:private_menu()
 
-def phone_menu():
-    from phone_hub import menu
-    menu(xbmcgui.Dialog(),android_tv(),xbmc.executebuiltin,xbmcvfs.listdir)
+def private_menu():
+    from private_hub import menu, open_user_bookmark
+    d=xbmcgui.Dialog()
+    def ask_pin(heading):
+        return d.input(heading,type=xbmcgui.INPUT_ALPHANUM,option=xbmcgui.ALPHANUM_HIDE_INPUT)
+    def choose_video():
+        path=d.browseSingle(1,"Choose your own local video","files",".mp4|.mkv|.avi|.mov|.m4v|.webm|.mpeg|.mpg|.ts|.wmv")
+        return translate(path) if path else ""
+    menu(d,profile(),ask_pin,choose_video,lambda p:xbmc.Player().play(p),
+         lambda url:open_user_bookmark(d,url,android_tv(),xbmc.executebuiltin,xbmcvfs.listdir))
 
 def gaming_menu():
     from retro_hub import menu
@@ -524,5 +531,5 @@ if __name__=="__main__":
     elif len(args)>=2 and args[0]=="assign":choose_section(args[1])
     elif args and args[0]=="widgets":sync_widgets()
     elif args and args[0]=="games":gaming_menu()
-    elif args and args[0] in ("phone","tiktok"):phone_menu()
+    elif args and args[0] in ("xxx","phone","tiktok"):private_menu()
     else:hub()
