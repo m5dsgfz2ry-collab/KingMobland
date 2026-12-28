@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 SECTION_TARGETS = {"movies":"videos","tv":"videos","livetv":"videos",
                    "sports":"videos","music":"music","debrid":"videos",
                    "netflix":"videos","prime":"videos",
-                   "videos":"videos","pictures":"pictures"}
+                   "videos":"videos","pictures":"pictures","xxx":"videos"}
 SAFE_ID = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 
 def plugin_id(url):
@@ -33,7 +33,7 @@ def routes(links, is_enabled):
         ident=plugin_id(entry)
         label=str(route.get("label") or ident or "")
         path=""
-        if ident and is_enabled(ident):
+        if ident and is_enabled(ident) and not route.get("widget_disabled",False):
             override=route.get("widget_url","")
             if plugin_id(override)==ident:
                 path=override

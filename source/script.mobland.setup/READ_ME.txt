@@ -1,3 +1,7 @@
+ROYAL PLATINUM 2.7.0 — XXX NATIVE HOME WIDGETS
+XXX now uses the same native Kodi widget directory mechanism as the other assigned home sections. Highlight XXX to show up to 12 entries from the enabled add-on you assigned. Choose home widget folder / turn widgets off in XXX to select the root, a saved favourite from that add-on or disable widgets. Neutral folder icons and titles replace artwork only in this row. No new content sources or sites are bundled. All assignments, bookmarks, accounts and other profiles are retained. Anyone using Kodi can see the widget titles. Physical Shield testing still required.
+
+Previous release notes (historical):
 ROYAL PLATINUM 2.6.0 — XXX ADD-ON MENU
 XXX opens without a PIN. Choose Assign / change installed add-on to link an already-installed enabled Kodi video add-on or a saved favourite folder, then Open assigned add-on. The existing local videos and bookmarks menu is retained; obsolete PIN fields are removed when the menu is first opened. No home widget previews are loaded for XXX. Anyone with access to Kodi can open the menu. No sites, third-party add-ons, feeds or scraped media are included. Other mappings and accounts are unchanged. Physical Shield operation is not tested.
 

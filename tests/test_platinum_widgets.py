@@ -17,25 +17,41 @@ class Widgets(unittest.TestCase):
            "music":{"url":"plugin://plugin.audio.example/","widget_url":"plugin://plugin.video.other/"},
            "pictures":{"url":"https://example.org/"}}
         r=routes(x,lambda ident: "disabled" not in ident)
-        self.assertEqual(set(r),set(SECTIONS)-{"xxx"})
+        self.assertEqual(set(r),set(SECTIONS))
         self.assertEqual(r["movies"]["path"],x["movies"]["url"])
         self.assertEqual(r["tv"]["path"],x["tv"]["widget_url"])
         self.assertEqual(r["sports"]["path"],"")
         self.assertEqual(r["music"]["path"],x["music"]["url"])
         self.assertEqual(r["music"]["target"],"music")
         self.assertEqual(r["pictures"]["path"],"")
+    def test_xxx_widget_root_override_disable(self):
+        entry={"url":"plugin://plugin.video.example/","label":"Example"}
+        links={"xxx":entry}
+        self.assertEqual(routes(links,lambda _:True)["xxx"],{"path":entry["url"],"target":"videos","label":"Example"})
+        entry["widget_url"]="plugin://plugin.video.example/folder"
+        entry["widget_label"]="Saved folder"
+        self.assertEqual(routes(links,lambda _:True)["xxx"]["path"],entry["widget_url"])
+        self.assertEqual(routes(links,lambda _:True)["xxx"]["label"],"Saved folder")
+        entry["widget_url"]="plugin://plugin.video.other/folder"
+        self.assertEqual(routes(links,lambda _:True)["xxx"]["path"],entry["url"])
+        self.assertEqual(routes(links,lambda _:False)["xxx"]["path"],"")
+        entry["widget_disabled"]=True
+        self.assertEqual(routes(links,lambda _:True)["xxx"]["path"],"")
+        self.assertEqual(routes({},lambda _:True)["xxx"]["path"],"")
     def test_publish(self):
         class Window:
             def __init__(self):self.p={}
             def setProperty(self,k,v):self.p[k]=v
             def clearProperty(self,k):self.p.pop(k,None)
         with tempfile.TemporaryDirectory() as d:
-            path=Path(d)/"sections.json";raw=json.dumps({"movies":{"url":"plugin://plugin.video.example/?folder=1","label":"Example"}})
+            path=Path(d)/"sections.json";raw=json.dumps({"movies":{"url":"plugin://plugin.video.example/?folder=1","label":"Example"},"xxx":{"url":"plugin://plugin.video.example/folder","label":"Example"}})
             path.write_text(raw);w=Window()
             publish(Path(d),w,lambda _:True)
             self.assertEqual(w.p["Mobland.Widget.movies.path"],"plugin://plugin.video.example/?folder=1")
+            self.assertEqual(w.p["Mobland.Widget.xxx.path"],"plugin://plugin.video.example/folder")
             publish(Path(d),w,lambda _:False)
             self.assertNotIn("Mobland.Widget.movies.path",w.p)
+            self.assertNotIn("Mobland.Widget.xxx.path",w.p)
             self.assertEqual(path.read_text(),raw)
     def test_home(self):
         with tempfile.TemporaryDirectory() as d:
@@ -43,7 +59,7 @@ class Widgets(unittest.TestCase):
             panel=r.find(".//control[@id='9000']")
             self.assertEqual(len(panel.findall("content/item")),10)
             for key,item in zip(HOME_TILES,panel.findall("content/item")):
-                if key in ("games","xxx"):self.assertIsNone(item.find("property[@name='widget']"))
+                if key=="games":self.assertIsNone(item.find("property[@name='widget']"))
                 else:self.assertIn(key,item.find("property[@name='widget']").text)
                 self.assertIn(key,item.findtext("onclick"))
             widget=r.find(".//control[@id='9200']/content")
@@ -67,7 +83,7 @@ class Widgets(unittest.TestCase):
             self.assertIn("custom layout",apply_platinum(addons,SRC/"resources"))
             self.assertEqual(apply_platinum(addons,SRC/"resources",force=True),"updated")
             self.assertTrue(verify(skin));self.assertTrue((skin/STAMP).is_file())
-            self.assertEqual((skin/"mobland-platinum-backup-2.6.0/xml/Home.xml").read_bytes(),old)
+            self.assertEqual((skin/"mobland-platinum-backup-2.7.0/xml/Home.xml").read_bytes(),old)
             self.assertEqual((profile/"sections.json").read_bytes(),original)
             self.assertEqual((other/"addon.xml").read_text(),"other")
             self.assertEqual(apply_platinum(addons,SRC/"resources"),"current")

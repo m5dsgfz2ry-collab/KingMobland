@@ -3,8 +3,9 @@ from pathlib import Path
 import hashlib,os,shutil,tempfile
 import xml.etree.ElementTree as ET
 
-STAMP="mobland-royal-platinum-2.6.0"
+STAMP="mobland-royal-platinum-2.7.0"
 STOCK_HOME={
+    "083051aef9f3a8b9237a89771d93d118a3c0194418e5fe81b63f64df59003b85",
     "0c8fde8fcccfc9c8aacd139b002c2a9a5fd6f773fd5934a5508eb99e3aec37a4",
     "5e143cfe558127f15f9e6cb8e712a83f18ee3952d3eaa8c302187f6c026c9a4d",
     "8bb6b2bb992c11d4aad4450069880d8b4329b5470e18f6c449307d25c2fd0d40",
@@ -34,7 +35,8 @@ def verify(skin):
         if len(tiles)!=10 or not {"Netflix","Prime Video","XXX","Games"}.issubset({x.findtext("label") for x in tiles}):return False
         private=next(x for x in tiles if x.findtext("label")=="XXX")
         if private.findtext("onclick")!="RunScript(script.mobland.setup,xxx)" or any(x.findtext("label") in ("TikTok","Phone") for x in tiles):return False
-        if not any(el.text=="Assigned add-on • Your own videos and bookmarks" for el in home.iter("label")):return False
+        if private.findtext("property[@name='widget']")!="$INFO[Window(Home).Property(Mobland.Widget.xxx.path)]":return False
+        if private.findtext("property[@name='target']")!="$INFO[Window(Home).Property(Mobland.Widget.xxx.target)]":return False
         for fs in fonts.findall("fontset"):
             f=fs.find("font[name='fontMoblandTile']")
             if f is None or f.findtext("filename")!="MoblandRoyal.ttf":return False
@@ -90,7 +92,7 @@ def apply_platinum(addons,resources,force=False):
                 rel=dest/src.name;out=staged/rel;out.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,out)
                 oldfile=skin/rel
                 if not oldfile.is_file() or out.read_bytes()!=oldfile.read_bytes():changes[rel]=out
-        backup=skin/"mobland-platinum-backup-2.6.0"
+        backup=skin/"mobland-platinum-backup-2.7.0"
         for rel,out in changes.items():
             dest=skin/rel
             if dest.is_symlink() or dest.parent.resolve()!=dest.parent:return "modified"
@@ -103,7 +105,7 @@ def apply_platinum(addons,resources,force=False):
             dest.parent.mkdir(parents=True,exist_ok=True);os.replace(out,dest)
             replaced.append((dest,previous))
         if not verify(skin):raise ValueError("Royal Platinum verification failed")
-        tmp=staged/STAMP;tmp.write_text("Royal Platinum 2.6.0; verified\n",encoding="utf-8");os.replace(tmp,stamp)
+        tmp=staged/STAMP;tmp.write_text("Royal Platinum 2.7.0; verified\n",encoding="utf-8");os.replace(tmp,stamp)
         return "updated" if replaced else "current"
     except (OSError,ValueError,ET.ParseError,UnicodeError):
         for dest,previous in reversed(replaced):

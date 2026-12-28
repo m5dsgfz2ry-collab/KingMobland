@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 SKIN_ID = "skin.mobland.media"
 SKIN_NAME = "Mobland Media Center"
-VERSION = "2.6.0"
+VERSION = "2.7.0"
 MARKER = "mobland-build.txt"
 PALETTE = {
     "primary_background": "FF15120F",
@@ -223,7 +223,7 @@ def new_home(path):
         if key in ("netflix","prime"):child(item,"property","true",name="streaming")
         if key in ("games","xxx"):
             child(item,"property",key,name="special")
-        else:
+        if key!="games":
             for k,v in (("widget","path"),("target","target"),("source","label")):
                 child(item,"property","$INFO[Window(Home).Property(Mobland.Widget."+key+"."+v+")]",name=k)
     picture(root,"line.png",110,608,1700,2)
@@ -238,15 +238,21 @@ def new_home(path):
         lay=child(widget,tag,width="283",height="236")
         focus=tag=="focusedlayout"
         picture(lay,"platinum-card-focus.png" if focus else "platinum-card.png",0,0,271,224,24)
-        item_image(lay,"$INFO[ListItem.Art(thumb)]",10,10,251,158)
+        # All other sections retain their native artwork. Use a neutral icon in
+        # the XXX widget row so personal artwork is not exposed on shared Home.
+        is_xxx="String.IsEqual(Container(9000).ListItem.Property(special),xxx)"
+        thumb=item_image(lay,"$INFO[ListItem.Art(thumb)]",10,10,251,158)
+        child(thumb,"visible","!"+is_xxx)
         fallback=item_image(lay,"$INFO[ListItem.Icon]",37,22,197,134)
-        child(fallback,"visible","String.IsEmpty(ListItem.Art(thumb))")
+        child(fallback,"visible","String.IsEmpty(ListItem.Art(thumb)) + !"+is_xxx)
+        neutral=picture(lay,"platinum-icon-xxx.png",83,37,105,105,keep=True)
+        child(neutral,"visible",is_xxx)
         l=label(lay,"$INFO[ListItem.Label]",13,170,245,43,"fontMoblandWidget","white","center")
         child(l,"scroll","true")
         if focus:gold_pulse(lay,0,0,271,224)
     label(root,"Assign an add-on in Mobland Hub to display its content here.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget)) + !String.IsEqual(Container(9000).ListItem.Property(streaming),true) + String.IsEmpty(Container(9000).ListItem.Property(special))")
     label(root,"12 offline games  •  Classic games  •  Retro console emulators",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),games)")
-    label(root,"Assigned add-on • Your own videos and bookmarks",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),xxx)")
+    label(root,"Assign a video add-on or choose a widget folder in XXX",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),xxx) + String.IsEmpty(Container(9000).ListItem.Property(widget))")
     label(root,"Select the tile to open the official app. Link an installed Kodi add-on for widgets.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget)) + String.IsEqual(Container(9000).ListItem.Property(streaming),true)")
     # Empty-state notices must reflect a missing or empty directory, not fabricate media.
     label(root,"Loading the assigned add-on…",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible=empty+" + Container(9200).IsUpdating")

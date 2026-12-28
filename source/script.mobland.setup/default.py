@@ -97,12 +97,13 @@ def apply_royal():
     else:
         d.ok(TITLE,"Could not apply Royal Platinum in place ("+result+"). Switch to Estuary and choose Build or update Mobland skin only in the Hub. Do not run Complete setup or reset Kodi.")
 
-def widget_folder():
+def widget_folder(key=None):
     d=xbmcgui.Dialog()
-    keys=[k for k in SECTIONS if k!="xxx"]
-    i=d.select("Mobland | Choose widget section",[SECTIONS[k][0] for k in keys])
-    if i<0:return
-    key=keys[i]
+    if key not in SECTIONS:
+        keys=list(SECTIONS)
+        i=d.select("Mobland | Choose widget section",[SECTIONS[k][0] for k in keys])
+        if i<0:return
+        key=keys[i]
     links=section_mapping()
     route=links.get(key,{})
     if not isinstance(route,dict) or not plugin_id(route.get("url")):
@@ -110,9 +111,11 @@ def widget_folder():
     ident=plugin_id(route["url"])
     if not (addon_details(ident) or {}).get("enabled"):
         d.ok(TITLE,"The assigned add-on is not enabled.");return
-    choice=d.select(SECTIONS[key][0]+" | Widget source",["Use assigned add-on/folder automatically","Use a saved Favourite folder in this add-on"])
+    options=["Use assigned add-on/folder automatically","Use a saved Favourite folder in this add-on"]
+    if key=="xxx":options.append("Turn off home widgets for XXX")
+    choice=d.select(SECTIONS[key][0]+" | Widget source",options)
     if choice==0:
-        route.pop("widget_url",None);route.pop("widget_label",None)
+        route.pop("widget_url",None);route.pop("widget_label",None);route.pop("widget_disabled",None)
     elif choice==1:
         try: favs=rpc("Favourites.GetFavourites",{"type":"window","properties":["windowparameter","path"]}).get("favourites",[])
         except Exception:favs=[]
@@ -125,6 +128,8 @@ def widget_folder():
         pick=d.select("Select favourite widget folder",[x[0] for x in valid])
         if pick<0:return
         route["widget_label"],route["widget_url"]=valid[pick]
+        route.pop("widget_disabled",None)
+    elif choice==2 and key=="xxx":route["widget_disabled"]=True
     else:return
     links[key]=route
     save_json("sections.json",links)
@@ -403,7 +408,7 @@ def choose_section(key=None):
         if sel<0:return False
         links[key]={"label":usable[sel][0],"url":usable[sel][1]}
     save_json("sections.json",links)
-    d.notification(TITLE,title+(" shortcut saved" if key=="xxx" else " shortcut and home widget saved"),xbmcgui.NOTIFICATION_INFO,3000)
+    d.notification(TITLE,title+" shortcut and home widget saved",xbmcgui.NOTIFICATION_INFO,3000)
     return True
 
 def launch(key):
@@ -527,7 +532,7 @@ def private_menu():
         return open_video_shortcut(d,effective_route("xxx"),addon_details,rpc)
     menu(d,profile(),choose_video,lambda p:xbmc.Player().play(p),
          lambda url:open_user_bookmark(d,url,android_tv(),xbmc.executebuiltin,xbmcvfs.listdir),
-         assigned_label,lambda:choose_section("xxx"),open_assigned)
+         assigned_label,lambda:choose_section("xxx"),open_assigned,lambda:widget_folder("xxx"))
 
 def gaming_menu():
     from retro_hub import menu

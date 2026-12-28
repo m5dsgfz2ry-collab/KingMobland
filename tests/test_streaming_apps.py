@@ -33,13 +33,13 @@ class StreamingApps(unittest.TestCase):
                 self.assertEqual(item.findtext("onclick"),"RunScript(script.mobland.setup,launch,"+key+")")
                 self.assertEqual(item.find("property[@name='streaming']").text,"true")
     def test_upgrade_from_prior_release(self):
-        release=ROOT/"mobland/zips/script.mobland.setup/script.mobland.setup-2.5.0.zip"
+        release=ROOT/"mobland/zips/script.mobland.setup/script.mobland.setup-2.6.0.zip"
         if not release.is_file():self.skipTest("Previous release ZIP not available")
         with tempfile.TemporaryDirectory() as d:
             d=Path(d);addons=d/"addons";skin=addons/SKIN_ID;xml=skin/"xml";xml.mkdir(parents=True)
-            (skin/MARKER).write_text("Mobland Media Center 2.5.0")
+            (skin/MARKER).write_text("Mobland Media Center 2.6.0")
             (skin/"addon.xml").write_text('<addon id="skin.mobland.media"/>')
-            (skin/"mobland-royal-platinum-2.5.0").write_text("Royal Platinum 2.5.0; verified")
+            (skin/"mobland-royal-platinum-2.6.0").write_text("Royal Platinum 2.6.0; verified")
             (xml/"Font.xml").write_text(FONT);(xml/"Includes.xml").write_text(SHARED)
             (xml/"DialogContextMenu.xml").write_text(CONTEXT)
             with ZipFile(release) as z:
@@ -47,11 +47,13 @@ class StreamingApps(unittest.TestCase):
             subprocess.run([sys.executable,"-c","from skin_builder import new_home;import sys;new_home(sys.argv[1])",str(xml/"Home.xml")],cwd=d,check=True)
             prior=(xml/"Home.xml").read_bytes()
             profile=d/"userdata"/"addon_data"/"script.mobland.setup";profile.mkdir(parents=True)
-            raw=b'{"movies":{"url":"plugin://plugin.video.example/"}}';(profile/"sections.json").write_bytes(raw)
+            raw=b'{"movies":{"url":"plugin://plugin.video.example/"},"xxx":{"url":"plugin://plugin.video.example/folder"}}';(profile/"sections.json").write_bytes(raw)
+            bookmarks=b'{"bookmarks":[{"label":"Example","url":"https://example.org/"}]}';(profile/"private_hub.json").write_bytes(bookmarks)
             self.assertEqual(apply_platinum(addons,SRC/"resources"),"updated")
             self.assertTrue(verify(skin));self.assertTrue((skin/STAMP).is_file())
-            self.assertEqual((skin/"mobland-platinum-backup-2.6.0/xml/Home.xml").read_bytes(),prior)
+            self.assertEqual((skin/"mobland-platinum-backup-2.7.0/xml/Home.xml").read_bytes(),prior)
             self.assertEqual((profile/"sections.json").read_bytes(),raw)
+            self.assertEqual((profile/"private_hub.json").read_bytes(),bookmarks)
             self.assertEqual(apply_platinum(addons,SRC/"resources"),"current")
 
 if __name__=="__main__":unittest.main()

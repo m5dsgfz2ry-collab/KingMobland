@@ -81,7 +81,7 @@ def own_video(path):
         return p.is_absolute() and p.suffix.lower() in VIDEO_EXT and p.is_file()
     except (OSError,ValueError):return False
 
-def menu(dialog,profile,choose_video,play,open_bookmark,assigned_label,assign,open_assigned):
+def menu(dialog,profile,choose_video,play,open_bookmark,assigned_label,assign,open_assigned,choose_widget):
     try:
         data=read_state(profile)
         while True:
@@ -89,9 +89,9 @@ def menu(dialog,profile,choose_video,play,open_bookmark,assigned_label,assign,op
             options=["Open assigned add-on"+(" • "+label if label else " (not assigned)"),
                      "Assign / change installed add-on",
                      "Play your own local video","Open a saved bookmark","Add your own HTTPS bookmark",
-                     "Remove a bookmark","Privacy information","Exit"]
+                     "Remove a bookmark","Privacy information","Choose home widget folder / turn widgets off","Exit"]
             i=dialog.select(TITLE,options)
-            if i<0 or i==7:return
+            if i<0 or i==8:return
             if i==0:
                 if label:
                     if open_assigned():return
@@ -119,5 +119,6 @@ def menu(dialog,profile,choose_video,play,open_bookmark,assigned_label,assign,op
                 if not label:continue
                 data["bookmarks"].append({"label":label,"url":url});save_state(profile,data)
             elif i==6:dialog.ok(TITLE,WARNING)
+            elif i==7:choose_widget()
     except (OSError,ValueError,TypeError):
         dialog.ok(TITLE,"The menu could not complete the operation. No automatic reset was performed.")
