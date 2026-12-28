@@ -3,8 +3,9 @@ from pathlib import Path
 import hashlib,os,shutil,tempfile
 import xml.etree.ElementTree as ET
 
-STAMP="mobland-royal-platinum-2.0.0"
+STAMP="mobland-royal-platinum-2.1.0"
 STOCK_HOME={
+    "b123584420d3014e1a44471fe796a10ac39d75c86fabc3a4e2af093253e06e9c",
     "527d646a49ee8d2fa82d8287ab28a8f3ca55bdd5a6b494046cdd74857db5a544",
     "8b4307f79e257187032ee385084d49b07ae0e98ce15e95912aa8772f89020c80",
     "4314c3f58f5398b72ea89a005ec78b825ee4fa9638c12da51569ec1ce406a999",
@@ -22,11 +23,13 @@ def verify(skin):
         includes=parse(skin/"xml"/"Includes.xml").getroot()
         h=home.find(".//control[@id='9200']/content")
         if h is None or "Mobland" not in (h.text or "") and "widget" not in (h.text or ""):return False
+        tiles=home.findall(".//control[@id='9000']/content/item")
+        if len(tiles)!=10 or not {"Netflix","Prime Video"}.issubset({x.findtext("label") for x in tiles}):return False
         for fs in fonts.findall("fontset"):
             f=fs.find("font[name='fontMoblandTile']")
             if f is None or f.findtext("filename")!="MoblandRoyal.ttf":return False
         if not any(c.findtext("texture")==FRAME for c in includes.iter("control")):return False
-        for name in ("platinum-background.jpg","platinum-card.png","platinum-card-focus.png","dialog-gold-frame.png"):
+        for name in ("platinum-background.jpg","platinum-card.png","platinum-card-focus.png","dialog-gold-frame.png","platinum-icon-netflix.png","platinum-icon-prime.png"):
             if not (skin/"media"/"mobland"/name).is_file():return False
         return (skin/"fonts"/"MoblandRoyal.ttf").is_file()
     except (OSError,ET.ParseError,ValueError):return False
@@ -35,7 +38,7 @@ def layout_status(addons,active):
     from skin_builder import SKIN_ID
     skin=Path(addons).resolve()/SKIN_ID
     valid=verify(skin)
-    return ("Setup version: 2.0.0\nActive skin: "+str(active)+
+    return ("Setup version: 2.1.0\nActive skin: "+str(active)+
             "\nRoyal Platinum files: "+("verified" if valid else "not verified — apply/repair the skin")+
             "\nActive Mobland: "+("yes" if active==SKIN_ID else "no — select Mobland in Interface > Skin")+
             "\nHome widgets load from your enabled assigned add-ons. No add-ons or profiles are reset.")
@@ -77,7 +80,7 @@ def apply_platinum(addons,resources,force=False):
                 rel=dest/src.name;out=staged/rel;out.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,out)
                 oldfile=skin/rel
                 if not oldfile.is_file() or out.read_bytes()!=oldfile.read_bytes():changes[rel]=out
-        backup=skin/"mobland-platinum-backup-2.0.0"
+        backup=skin/"mobland-platinum-backup-2.1.0"
         for rel,out in changes.items():
             dest=skin/rel
             if dest.is_symlink() or dest.parent.resolve()!=dest.parent:return "modified"
@@ -90,7 +93,7 @@ def apply_platinum(addons,resources,force=False):
             dest.parent.mkdir(parents=True,exist_ok=True);os.replace(out,dest)
             replaced.append((dest,previous))
         if not verify(skin):raise ValueError("Royal Platinum verification failed")
-        tmp=staged/STAMP;tmp.write_text("Royal Platinum 2.0.0; verified\n",encoding="utf-8");os.replace(tmp,stamp)
+        tmp=staged/STAMP;tmp.write_text("Royal Platinum 2.1.0; verified\n",encoding="utf-8");os.replace(tmp,stamp)
         return "updated" if replaced else "current"
     except (OSError,ValueError,ET.ParseError,UnicodeError):
         for dest,previous in reversed(replaced):

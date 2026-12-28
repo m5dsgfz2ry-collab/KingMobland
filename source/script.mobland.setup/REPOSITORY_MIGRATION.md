@@ -1,3 +1,6 @@
+ROYAL PLATINUM 2.1.0 — STREAMING ACCOUNT SHORTCUTS
+New Netflix and Prime Video home tiles launch official Android TV apps (install with Google Play if needed). On desktop, the official websites are opened where possible. Sign in inside each provider, never in Mobland. Existing app sessions are retained. Account centre in Mobland Hub offers store and Kodi section-link options. Only assigned enabled Kodi add-on folders can provide home widgets. Existing add-ons and profile mappings are not reset. Update the setup add-on and return to Home, or use Apply / repair Royal Platinum skin.
+
 ROYAL PLATINUM 2.0.0 — UPDATE NOTES
 Keep existing Kodi installation, profiles, add-ons and repository. After installing the version update, return to Home with playback stopped. If the new layout does not appear: Mobland Hub > Apply / repair Royal Platinum skin. Use Royal Platinum skin status to check the files and active skin. Existing assigned plugin directories populate a live native widget row. Assign an add-on/favourite via Customise home section links; optionally choose a widget folder via the Hub. Directory results depend on the installed add-on. Kodi 21 Omega only. Local unit and XML tests passed; not tested on physical Kodi hardware.
 

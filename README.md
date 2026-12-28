@@ -1,16 +1,16 @@
-# MOBLAND MEDIA CENTER — Royal Platinum 2.0.0
-For Kodi 21 Omega (21.3 recommended). Royal Platinum home and automatic assigned-add-on widget update.
+# MOBLAND MEDIA CENTER — Royal Platinum 2.1.0
+For Kodi 21 Omega (21.3 recommended). Royal Platinum home with Netflix and Prime Video account shortcuts and automatic assigned-add-on widgets.
 
 ## Official update repository
 This release is hosted at https://github.com/m5dsgfz2ry-collab/KingMobland. If you are not already using repository 1.2.0, download [repository.mobland.media-1.2.0.zip](mobland/repository.mobland.media-1.2.0.zip) and install it in Kodi. Never publish personal credentials, Kodi profiles or private media data.
 
 ## Update existing Mobland
 1. Install the new repository ZIP from Kodi's **Install from zip file** screen. Keep the same add-on ID; do not uninstall the old setup, reset Kodi or erase profile files.
-2. In **Add-ons → Install from repository → MOBLAND MEDIA CENTER Repository → Program add-ons → Mobland Media Center Setup**, choose v2.0.0. If installed, select **Versions** and choose the new version from the repository, not local cache.
+2. In **Add-ons → Install from repository → MOBLAND MEDIA CENTER Repository → Program add-ons → Mobland Media Center Setup**, choose v2.1.0. If installed, select **Versions** and choose the new version from the repository, not local cache.
 3. Enable native automatic updates in Kodi and for the setup add-on. New releases are checked roughly every 15 minutes at idle. No forced installation.
 4. Existing skin, home mappings, free-TV/EPG settings and addon authorisations are preserved. Fresh installs can run Complete setup. To rebuild a skin, switch to Estuary first.
 
-## Royal Platinum theme (2.0.0)
+## Royal Platinum theme (2.1.0)
 A warm metallic gold border pulses gently around Kodi's built-in dialog panels, including standard popups, lists, confirmation boxes, settings, notifications, keyboard, sliders and media information. The existing black/gold look remains. Titles, dialog buttons and home navigation use the bundled Cormorant Garamond Bold serif; regular body text stays readable in Lato. The optional Arial body font is retained; Mobland-specific royal titles remain ornate in both font sets. Invisible playback input overlays and boxless spinner/volume indicators are not decorated.
 
 After the setup update, return to Mobland Home with playback stopped. The local service applies the visual changes once and reloads the skin when idle; original XML files are backed up under the Mobland skin folder. No home mappings or account settings are changed. If automatic application is unavailable, open Mobland Hub and choose **Apply / repair Royal Platinum skin**. Check **Royal Platinum skin status** to confirm the active skin and installed files. If that fails, temporarily switch to Estuary and choose Build or update Mobland skin only in the Hub. Use **Toggle gold border pulse (animated / steady)** in the Hub to reduce motion.
@@ -19,6 +19,9 @@ Third-party add-ons with entirely custom windows or external apps may not inheri
 
 ## Home widgets
 Open **Mobland Hub → Customise home section links** and assign an installed enabled add-on or a saved Kodi favourite folder to a section. Highlight that tile on Home: Kodi loads up to 12 items from the assigned directory, including folders and playable entries the add-on returns. If its root has only category folders or does not provide useful directory items, open the add-on, save the desired folder as a Kodi favourite, then use **Choose widget folder for a section**. A disabled or missing add-on clears its widget. Native Kodi shortcuts and external applications remain shortcuts rather than invented widget feeds. No media is scraped or hosted by Mobland; use authorized sources only.
+
+## Netflix and Prime Video
+The two separate home tiles open the official TV apps on Android TV / NVIDIA Shield; install them using Google Play (or the built-in Streaming accounts menu) if needed. If you are already signed into the apps, their existing sessions are reused. Otherwise sign in through each official provider, using your own subscription. Mobland does not take account credentials or copy tokens. On desktop platforms, the shortcut attempts to open the official website in the system browser. Use Mobland Hub → Netflix & Prime Video account centre for app launch, store shortcuts and section linking. A user-installed, compatible Kodi add-on can instead be assigned to the tab and provide native widgets if its directories support them. There is no native widget feed from the external official apps, and Mobland cannot access their watchlists or authenticate on your behalf.
 
 ## Real-Debrid
 Open **Mobland → Real-Debrid Account Centre → Authorise shared Real-Debrid**. If needed, install/enable ResolveURL via a repository you trust. Use the resolver's Real-Debrid authorization option. On a phone go to https://real-debrid.com/device, sign in, and enter the code displayed by Kodi. Do not share passwords, codes, tokens or API keys.

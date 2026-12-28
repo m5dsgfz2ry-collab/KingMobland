@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 SKIN_ID = "skin.mobland.media"
 SKIN_NAME = "Mobland Media Center"
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 MARKER = "mobland-build.txt"
 PALETTE = {
     "primary_background": "FF15120F",
@@ -67,6 +67,8 @@ NEW_FONTS = {
 SECTIONS = {
     "movies": ("Movies", "ActivateWindow(Videos,videodb://movies/titles/,return)", "video"),
     "tv": ("TV Shows", "ActivateWindow(Videos,videodb://tvshows/titles/,return)", "video"),
+    "netflix": ("Netflix", "ActivateWindow(addonbrowser)", "video"),
+    "prime": ("Prime Video", "ActivateWindow(addonbrowser)", "video"),
     "livetv": ("Live TV", "ActivateWindow(TVGuide)", "video"),
     "sports": ("Live Sports", "ActivateWindow(Videos,root,return)", "video"),
     "music": ("Music", "ActivateWindow(Music,root,return)", "audio"),
@@ -200,12 +202,12 @@ def new_home(path):
     child(panel,"ondown","9200",condition="!String.IsEmpty(Container(9000).ListItem.Property(widget)) + !Integer.IsEqual(Container(9200).NumItems,0)")
     child(panel,"ondown","9300")
     for tag in ("itemlayout","focusedlayout"):
-        lay=child(panel,tag,width="284",height="169")
+        lay=child(panel,tag,width="227",height="169")
         focus=tag=="focusedlayout"
-        picture(lay,"platinum-card-focus.png" if focus else "platinum-card.png",0,0,270,155,24)
-        item_image(lay,"$INFO[ListItem.Icon]",101,13,68,68)
-        label(lay,"$INFO[ListItem.Label]",6,83,258,58,"fontMoblandTile","mobland_gold" if focus else "white","center")
-        if focus:gold_pulse(lay,0,0,270,155)
+        picture(lay,"platinum-card-focus.png" if focus else "platinum-card.png",0,0,215,155,24)
+        item_image(lay,"$INFO[ListItem.Icon]",76,13,63,63)
+        label(lay,"$INFO[ListItem.Label]",4,83,207,58,"fontMoblandTile","mobland_gold" if focus else "white","center")
+        if focus:gold_pulse(lay,0,0,215,155)
     items=child(panel,"content")
     for key,(name,default,kind) in SECTIONS.items():
         item=child(items,"item")
@@ -213,6 +215,7 @@ def new_home(path):
         child(item,"icon",media("platinum-icon-"+key+".png"))
         child(item,"onclick","RunScript(script.mobland.setup,launch,"+key+")",condition="System.HasAddon(script.mobland.setup)")
         child(item,"onclick",default,condition="!System.HasAddon(script.mobland.setup)")
+        if key in ("netflix","prime"):child(item,"property","true",name="streaming")
         for k,v in (("widget","path"),("target","target"),("source","label")):
             child(item,"property","$INFO[Window(Home).Property(Mobland.Widget."+key+"."+v+")]",name=k)
     picture(root,"line.png",110,608,1700,2)
@@ -233,7 +236,8 @@ def new_home(path):
         l=label(lay,"$INFO[ListItem.Label]",13,170,245,43,"fontMoblandWidget","white","center")
         child(l,"scroll","true")
         if focus:gold_pulse(lay,0,0,271,224)
-    label(root,"Assign an add-on in Mobland Hub to display its content here.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget))")
+    label(root,"Assign an add-on in Mobland Hub to display its content here.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget)) + !String.IsEqual(Container(9000).ListItem.Property(streaming),true)")
+    label(root,"Select the tile to open the official app. Link an installed Kodi add-on for widgets.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget)) + String.IsEqual(Container(9000).ListItem.Property(streaming),true)")
     # Empty-state notices must reflect a missing or empty directory, not fabricate media.
     label(root,"Loading the assigned add-on…",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible=empty+" + Container(9200).IsUpdating")
     label(root,"No items returned. Open this section or choose a widget folder in Mobland Hub.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible=empty+" + !Container(9200).IsUpdating")
@@ -368,7 +372,7 @@ def patch_metadata(path):
     child(meta,"summary","Mobland Media Center | Royal Platinum",lang="en_GB")
     child(meta,"description",
           "Independent black-and-gold custom skin for Kodi 21 Omega. Original Estuary authors and licences retained. "
-          "Royal Platinum home with assigned add-on widgets, animated gold dialog frames, elegant royal-serif titles, backgrounds and highlights; dedicated Real-Debrid section and Mobland Hub shortcuts. No media sources are bundled.",lang="en_GB")
+          "Royal Platinum home with assigned add-on widgets and Netflix and Prime Video app shortcuts, animated gold dialog frames, elegant royal-serif titles, backgrounds and highlights; dedicated Real-Debrid section and Mobland Hub shortcuts. No media sources are bundled.",lang="en_GB")
     assets=child(meta,"assets")
     child(assets,"icon","resources/icon.png")
     child(assets,"fanart","resources/fanart.jpg")
@@ -423,7 +427,7 @@ def customize_skin(directory, resource_dir):
         parse(path)
     from platinum_upgrade import STAMP, verify
     if not verify(directory):raise ValueError("Royal Platinum verification failed")
-    (directory/STAMP).write_text("Royal Platinum 2.0.0; verified\n",encoding="utf-8")
+    (directory/STAMP).write_text("Royal Platinum 2.1.0; verified\n",encoding="utf-8")
     return {"xml_files":len(xfiles),"dialogs":sum("dialog" in p.name.lower() for p in xfiles)}
 
 def install_skin(base, addons_dir, resource_dir, copy_tree=None):

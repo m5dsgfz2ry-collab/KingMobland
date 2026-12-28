@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 SECTION_TARGETS = {"movies":"videos","tv":"videos","livetv":"videos",
                    "sports":"videos","music":"music","debrid":"videos",
+                   "netflix":"videos","prime":"videos",
                    "videos":"videos","pictures":"pictures"}
 SAFE_ID = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 

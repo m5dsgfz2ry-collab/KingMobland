@@ -16,6 +16,7 @@ from debrid_hub import menu as real_debrid_menu
 from update_watch import update_menu
 from platinum_upgrade import apply_platinum, layout_status
 from widgets import publish as publish_widgets, plugin_id
+from streaming_apps import SERVICES, android_command, default_route
 
 SETUP_ID="script.mobland.setup"
 TITLE="Mobland Media Center"
@@ -26,6 +27,7 @@ MEDIA_DEFAULTS={
     "music":{"kind":"youtube_music","label":"YouTube Music"},
     "livetv":{"kind":"pvr","label":"IPTV Simple Client / TV Guide"},
     "debrid":{"kind":"real_debrid","label":"Real-Debrid Account Centre"},
+    **{key:default_route(key) for key in SERVICES},
 }
 SAFE_ID=re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 
@@ -221,6 +223,36 @@ def open_youtube_music_store():
         xbmcgui.Dialog().ok(TITLE,"On your NVIDIA Shield, open Google Play Store and install YouTube Music by Google LLC.");return
     xbmc.executebuiltin("StartAndroidActivity(com.android.vending,android.intent.action.VIEW,,market://details?id="+YTM_PACKAGE+")")
 
+def open_streaming(key,store=False):
+    service=SERVICES[key]
+    d=xbmcgui.Dialog()
+    if android_tv():
+        if store:
+            xbmc.executebuiltin(android_command(key,True))
+        else:
+            # Official TV app uses its own login, subscription and profiles.
+            xbmc.executebuiltin(android_command(key))
+        return
+    if not store and any(xbmc.getCondVisibility("System.Platform."+p) for p in ("Windows","Linux","OSX")):
+        try:
+            import webbrowser
+            if webbrowser.open(service["website"],new=2):return
+        except Exception:pass
+    d.ok(service["title"],"Open the official "+service["title"]+" app or "+service["website"]+" on a supported device and sign in there. You can also link a compatible installed Kodi add-on through Mobland Hub. Never enter your password into Mobland.")
+
+def streaming_menu():
+    d=xbmcgui.Dialog()
+    items=["Open Netflix (official app)","Open Prime Video (official app)",
+           "Install Netflix (Google Play)","Install Prime Video (Google Play)",
+           "Link Netflix to a Kodi add-on or folder","Link Prime Video to a Kodi add-on or folder",
+           "How account sign-in works"]
+    i=d.select("Mobland | Streaming accounts",items)
+    if i in (0,1):open_streaming(("netflix","prime")[i])
+    elif i in (2,3):open_streaming(("netflix","prime")[i-2],store=True)
+    elif i in (4,5):choose_section(("netflix","prime")[i-4])
+    elif i==6:
+        d.ok(TITLE,"Sign in through each official streaming app using your own subscription. Existing official app sessions are reused when available. Mobland does not collect passwords, tokens or watch history. If you choose a separate Kodi add-on, use its own authorization flow. Widgets require an add-on which exposes a directory; official app sessions do not expose widgets to Kodi.")
+
 def ensure_pvr():
     # Use Kodi's native add-on installer to choose a Kodi/platform compatible binary.
     # Do not download or copy binary packages from unofficial repositories.
@@ -318,7 +350,7 @@ def configure_media_links():
     if not d.yesno(TITLE,"Link Music to the official YouTube Music TV app and Live TV to Kodi IPTV Simple Client? This replaces only these two section shortcuts; other links remain unchanged."):
         return False
     links=section_mapping()
-    for key,route in MEDIA_DEFAULTS.items():links[key]=dict(route)
+    for key in ("music","livetv"):links[key]=dict(MEDIA_DEFAULTS[key])
     save_json("sections.json",links)
     ready=ensure_pvr()
     d.ok(TITLE,"Music and Live TV links saved. Install YouTube Music by Google LLC from the Shield Play Store if not installed. "+("IPTV Simple Client is enabled. Use Install / refresh chan-sky Free TV + EPG in the Hub to add the starter channels." if ready else "IPTV Simple Client installation still needs confirmation or a retry.")+" The starter channels are added using the separate Free TV setup option.")
@@ -335,11 +367,13 @@ def choose_section(key=None):
         key=keys[selected]
     title,_,content=SECTIONS[key]
     options=["Use Kodi default","Link installed "+content+" add-on","Link a saved Kodi favourite"]
-    if key in MEDIA_DEFAULTS:options.append("Use "+MEDIA_DEFAULTS[key]["label"])
+    if key in SERVICES:options[0]="Use "+MEDIA_DEFAULTS[key]["label"]
+    elif key in MEDIA_DEFAULTS:options.append("Use "+MEDIA_DEFAULTS[key]["label"])
     pick=d.select("Link "+title,options)
     if pick<0:return False
     if pick==0:
-        if key in MEDIA_DEFAULTS:links[key]={"kind":"native","label":"Kodi default"}
+        if key in SERVICES:links[key]=default_route(key)
+        elif key in MEDIA_DEFAULTS:links[key]={"kind":"native","label":"Kodi default"}
         else:links.pop(key,None)
     elif pick==3 and key in MEDIA_DEFAULTS:
         links[key]=dict(MEDIA_DEFAULTS[key])
@@ -376,6 +410,8 @@ def launch(key):
     title,action,content=SECTIONS[key]
     route=effective_route(key)
     kind=route.get("kind")
+    if key in SERVICES and kind=="official_streaming":
+        open_streaming(key);return
     if key=="debrid" and kind=="real_debrid":
         open_real_debrid();return
     if key=="music" and kind=="youtube_music":
@@ -402,6 +438,8 @@ def launch(key):
             current=section_mapping().get(key,{})
             if plugin_target(current.get("url")):
                 launch(key);return
+    if key in SERVICES:
+        open_streaming(key);return
     xbmc.executebuiltin(action)
 
 def complete():
@@ -439,6 +477,7 @@ def hub():
        "Toggle gold border pulse (animated / steady)",
        "Choose widget folder for a section",
        "Royal Platinum skin status",
+       "Netflix & Prime Video account centre",
     ]
     pick=d.select("MOBLAND MEDIA CENTER | Hub "+VERSION,items)
     if pick==0:complete()
@@ -448,7 +487,7 @@ def hub():
     elif pick==4:install_own_repository(d,xbmc.executebuiltin)
     elif pick==5:xbmc.executebuiltin("ActivateWindow(addonbrowser)")
     elif pick==6 and d.yesno(TITLE,"Reset all home section shortcuts? This does not uninstall any add-ons."):
-        save_json("sections.json",{k:{"kind":"native","label":"Kodi default"} for k in MEDIA_DEFAULTS});d.notification(TITLE,"Section links reset",xbmcgui.NOTIFICATION_INFO)
+        save_json("sections.json",{k:(default_route(k) if k in SERVICES else {"kind":"native","label":"Kodi default"}) for k in MEDIA_DEFAULTS});d.notification(TITLE,"Section links reset",xbmcgui.NOTIFICATION_INFO)
     elif pick==7:configure_media_links()
     elif pick==8:pvr_settings()
     elif pick==9:open_youtube_music_store()
@@ -465,6 +504,7 @@ def hub():
             d.notification(TITLE,"Gold border pulse setting changed",xbmcgui.NOTIFICATION_INFO)
     elif pick==16:widget_folder()
     elif pick==17:d.textviewer(TITLE,layout_status(addons_dir(),xbmc.getSkinDir()))
+    elif pick==18:streaming_menu()
 
 if __name__=="__main__":
     args=sys.argv[1:]

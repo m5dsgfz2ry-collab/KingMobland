@@ -41,7 +41,7 @@ class Widgets(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"Home.xml";new_home(p);r=parse(p).getroot()
             panel=r.find(".//control[@id='9000']")
-            self.assertEqual(len(panel.findall("content/item")),8)
+            self.assertEqual(len(panel.findall("content/item")),10)
             for key,item in zip(SECTIONS,panel.findall("content/item")):
                 self.assertIn(key,item.find("property[@name='widget']").text)
                 self.assertIn(key,item.findtext("onclick"))
@@ -66,7 +66,7 @@ class Widgets(unittest.TestCase):
             self.assertIn("custom layout",apply_platinum(addons,SRC/"resources"))
             self.assertEqual(apply_platinum(addons,SRC/"resources",force=True),"updated")
             self.assertTrue(verify(skin));self.assertTrue((skin/STAMP).is_file())
-            self.assertEqual((skin/"mobland-platinum-backup-2.0.0/xml/Home.xml").read_bytes(),old)
+            self.assertEqual((skin/"mobland-platinum-backup-2.1.0/xml/Home.xml").read_bytes(),old)
             self.assertEqual((profile/"sections.json").read_bytes(),original)
             self.assertEqual((other/"addon.xml").read_text(),"other")
             self.assertEqual(apply_platinum(addons,SRC/"resources"),"current")
