@@ -17,7 +17,7 @@ class DialogTheme(unittest.TestCase):
         frame=next(c for c in root.iter("control") if c.findtext("texture")==FRAME)
         a=frame.find("animation")
         self.assertEqual(a.get("pulse"),"true")
-        self.assertEqual(a.get("time"),"1400")
+        self.assertEqual(a.get("time"),"1100")
         self.assertIn("MoblandStaticGold",a.get("condition"))
         self.assertEqual(frame.find("texture").get("border"),"24")
         self.assertEqual(root.find(".//control[@id='42']/onclick").text,"noop")
@@ -49,7 +49,7 @@ class DialogTheme(unittest.TestCase):
             self.assertTrue((skin/"media/mobland/dialog-gold-frame.png").is_file())
             font=parse(xml/"Font.xml").getroot()
             self.assertEqual(font.find(".//fontset[@id='Default']/font[name='font25_title']/filename").text,"MoblandRoyal.ttf")
-            self.assertEqual(font.find(".//fontset[@id='Arial']/font[name='fontMoblandDialogTitle']/filename").text,"arial.ttf")
+            self.assertEqual(font.find(".//fontset[@id='Arial']/font[name='fontMoblandDialogTitle']/filename").text,"MoblandRoyal.ttf")
             self.assertEqual(apply_existing(addons,ROOT/"source"/"script.mobland.setup"/"resources"),"current")
     def test_ignore_unrelated_skin(self):
         with tempfile.TemporaryDirectory() as t:
@@ -57,3 +57,4 @@ class DialogTheme(unittest.TestCase):
             self.assertEqual(apply_existing(Path(t),ROOT/"source"/"script.mobland.setup"/"resources"),"modified")
 
 if __name__=="__main__":unittest.main()
+

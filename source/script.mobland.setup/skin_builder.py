@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 SKIN_ID = "skin.mobland.media"
 SKIN_NAME = "Mobland Media Center"
-VERSION = "1.10.0"
+VERSION = "2.0.0"
 MARKER = "mobland-build.txt"
 PALETTE = {
     "primary_background": "FF15120F",
@@ -53,10 +53,12 @@ OLD_COLORS = {
     "FFFFB70F": "FFFFDEA0",
 }
 NEW_FONTS = {
-    "fontMoblandBrand": ("MoblandRoyal.ttf", 56),
+    "fontMoblandBrand": ("MoblandRoyal.ttf", 60),
     "fontMoblandSub": ("MoblandSans.ttf", 22),
     "fontMoblandNav": ("MoblandRoyal.ttf", 33),
-    "fontMoblandDialogTitle": ("MoblandRoyal.ttf", 39),
+    "fontMoblandDialogTitle": ("MoblandRoyal.ttf", 43),
+    "fontMoblandTile": ("MoblandRoyal.ttf", 33),
+    "fontMoblandWidget": ("MoblandSans.ttf", 25),
     "fontMoblandSmall": ("MoblandSans.ttf", 20),
     "fontMoblandClock": ("MoblandSans.ttf", 32),
 }
@@ -163,35 +165,82 @@ def button(parent, id, name, action, x, y, w, h, up, down, left, right, center=F
     child(el,"texturenofocus",media("card.png" if center else "normal.png"), border="4")
     return el
 
+def gold_pulse(parent,x,y,w,h):
+    el=picture(parent,"dialog-gold-frame.png",x,y,w,h,24)
+    child(el,"animation","Conditional",effect="fade",start="25",end="100",time="1100",pulse="true",tween="sine",easing="inout",condition="!Skin.HasSetting(MoblandStaticGold)")
+    return el
+
+def item_image(parent,expression,x,y,w,h):
+    el=control(parent,"image",x,y,w,h)
+    child(el,"aspectratio","keep")
+    child(el,"texture",expression)
+    return el
+
 def new_home(path):
-    window = ET.Element("window")
-    child(window, "defaultcontrol", "9000")
-    child(window, "backgroundcolor", "background")
-    # 16:9 presentation, with the only coordinate system declared in addon.xml.
-    root = child(window, "controls")
-    picture(root, "royal-frame.jpg", 0, 0, 1920, 1080)
-    picture(root, "mk-shield.jpg", 120, 90, 100, 100, keep=True)
-    label(root, "MOBLAND", 244, 90, 600, 61, "fontMoblandBrand", "mobland_gold")
-    label(root, "M E D I A   C E N T E R", 247, 151, 600, 32, "fontMoblandSub")
-    label(root, "$INFO[System.Time]", 1470, 108, 310, 66, "fontMoblandClock", "white", "right")
-    picture(root, "line.png", 125, 205, 1655, 2)
-    picture(root, "crest-panel.png", 691, 228, 1086, 602, 4)
-    picture(root, "mobland-logo.jpg", 941, 236, 586, 586, keep=True)
-    for i,(name,action) in enumerate(NAV):
-        ident=9000+i
-        btn=button(root,ident,name,action,125,227+56*i,462,51,
-               9000+(i-1)%len(NAV),9000+(i+1)%len(NAV),"noop",9100)
-        if action.startswith("RunScript("):
-            key=action.rsplit(",",1)[1].rstrip(")")
-            btn.find("onclick").set("condition","System.HasAddon(script.mobland.setup)")
-            child(btn,"onclick",SECTIONS[key][1],condition="!System.HasAddon(script.mobland.setup)")
-        label(root,"›",538,227+56*i,32,51,"fontMoblandClock","white","center",
-              "Control.HasFocus(%s)" % ident)
-    for i,(name,action) in enumerate(SHORTCUTS):
-        button(root,9100+i,name,action,691+275*i,856,261,93,
-               9000+i,9009,9000 if i==0 else 9100+i-1, "noop" if i==len(SHORTCUTS)-1 else 9100+i+1,True)
-    label(root,"Use the arrow keys to navigate",240,975,800,36,"fontMoblandSmall","mobland_dim")
-    label(root,"Kodi $INFO[System.BuildVersion]",1050,975,630,36,"fontMoblandSmall","mobland_dim","right")
+    window=ET.Element("window")
+    child(window,"defaultcontrol","9000",always="true")
+    child(window,"onload","RunScript(script.mobland.setup,widgets)",condition="System.HasAddon(script.mobland.setup)")
+    child(window,"backgroundcolor","background")
+    root=child(window,"controls")
+    picture(root,"platinum-background.jpg",0,0,1920,1080)
+    picture(root,"mk-shield.jpg",110,50,76,76,keep=True)
+    label(root,"MOBLAND",210,44,555,68,"fontMoblandBrand","mobland_gold")
+    label(root,"R O Y A L   P L A T I N U M",212,111,555,32,"fontMoblandSub","mobland_dim")
+    header=[("Add-ons","ActivateWindow(addonbrowser)"),("Favourites","ActivateWindow(favouritesbrowser)"),("Settings","ActivateWindow(Settings)")]
+    for i,(name,action) in enumerate(header):
+        button(root,9100+i,name,action,1090+192*i,66,181,68,9000,9000,9100+(i-1)%3,9100+(i+1)%3,True)
+    label(root,"$INFO[System.Time]",1686,66,124,68,"fontMoblandClock","mobland_gold","right")
+    picture(root,"line.png",110,159,1700,2)
+    picture(root,"platinum-card.png",110,190,488,394,24)
+    picture(root,"mobland-logo.jpg",132,204,444,344,keep=True)
+    label(root,"M E D I A   C E N T E R",143,544,422,33,"fontMoblandSub","mobland_gold","center")
+    label(root,"Explore your media",675,176,1130,42,"fontMoblandNav","mobland_gold")
+    panel=control(root,"panel",675,233,1136,338,9000)
+    for tag,val in (("orientation","vertical"),("onup","9100"),("onleft","noop"),("onright","noop"),("scrolltime","180")):child(panel,tag,val)
+    child(panel,"ondown","9200",condition="!String.IsEmpty(Container(9000).ListItem.Property(widget)) + !Integer.IsEqual(Container(9200).NumItems,0)")
+    child(panel,"ondown","9300")
+    for tag in ("itemlayout","focusedlayout"):
+        lay=child(panel,tag,width="284",height="169")
+        focus=tag=="focusedlayout"
+        picture(lay,"platinum-card-focus.png" if focus else "platinum-card.png",0,0,270,155,24)
+        item_image(lay,"$INFO[ListItem.Icon]",101,13,68,68)
+        label(lay,"$INFO[ListItem.Label]",6,83,258,58,"fontMoblandTile","mobland_gold" if focus else "white","center")
+        if focus:gold_pulse(lay,0,0,270,155)
+    items=child(panel,"content")
+    for key,(name,default,kind) in SECTIONS.items():
+        item=child(items,"item")
+        child(item,"label",name)
+        child(item,"icon",media("platinum-icon-"+key+".png"))
+        child(item,"onclick","RunScript(script.mobland.setup,launch,"+key+")",condition="System.HasAddon(script.mobland.setup)")
+        child(item,"onclick",default,condition="!System.HasAddon(script.mobland.setup)")
+        for k,v in (("widget","path"),("target","target"),("source","label")):
+            child(item,"property","$INFO[Window(Home).Property(Mobland.Widget."+key+"."+v+")]",name=k)
+    picture(root,"line.png",110,608,1700,2)
+    label(root,"$INFO[Container(9000).ListItem.Label]  •  $INFO[Container(9000).ListItem.Property(source)]",110,623,1700,43,"fontMoblandNav","mobland_gold",visible="!String.IsEmpty(Container(9000).ListItem.Property(widget))")
+    label(root,"$INFO[Container(9000).ListItem.Label]",110,623,1700,43,"fontMoblandNav","mobland_gold",visible="String.IsEmpty(Container(9000).ListItem.Property(widget))")
+    ready="!String.IsEmpty(Container(9000).ListItem.Property(widget))"
+    widget=control(root,"list",110,684,1700,236,9200)
+    for tag,val in (("orientation","horizontal"),("onup","9000"),("ondown","9300"),("onleft","9200"),("onright","9200"),("scrolltime","200"),("visible",ready)):child(widget,tag,val)
+    content=child(widget,"content","$INFO[Container(9000).ListItem.Property(widget)]",target="$INFO[Container(9000).ListItem.Property(target)]",limit="12",browse="never")
+    empty=ready+" + Integer.IsEqual(Container(9200).NumItems,0)"
+    for tag in ("itemlayout","focusedlayout"):
+        lay=child(widget,tag,width="283",height="236")
+        focus=tag=="focusedlayout"
+        picture(lay,"platinum-card-focus.png" if focus else "platinum-card.png",0,0,271,224,24)
+        item_image(lay,"$INFO[ListItem.Art(thumb)]",10,10,251,158)
+        fallback=item_image(lay,"$INFO[ListItem.Icon]",37,22,197,134)
+        child(fallback,"visible","String.IsEmpty(ListItem.Art(thumb))")
+        l=label(lay,"$INFO[ListItem.Label]",13,170,245,43,"fontMoblandWidget","white","center")
+        child(l,"scroll","true")
+        if focus:gold_pulse(lay,0,0,271,224)
+    label(root,"Assign an add-on in Mobland Hub to display its content here.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget))")
+    # Empty-state notices must reflect a missing or empty directory, not fabricate media.
+    label(root,"Loading the assigned add-on…",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible=empty+" + Container(9200).IsUpdating")
+    label(root,"No items returned. Open this section or choose a widget folder in Mobland Hub.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible=empty+" + !Container(9200).IsUpdating")
+    picture(root,"line.png",110,947,1700,2)
+    footer=[("Games","ActivateWindow(Games)"),("Radio","ActivateWindow(RadioChannels)"),("Mobland Hub","RunScript(script.mobland.setup,hub)"),("File manager","ActivateWindow(filemanager)"),("System info","ActivateWindow(systeminfo)"),("Power","ActivateWindow(shutdownmenu)")]
+    for i,(name,action) in enumerate(footer):
+        button(root,9300+i,name,action,110+284*i,963,270,65,9000,9100,9300+(i-1)%6,9300+(i+1)%6,True)
     write(ET.ElementTree(window),path)
 
 def patch_colors(path):
@@ -234,7 +283,7 @@ def patch_fonts(path):
             if f is None:
                 f=child(fset,"font")
                 child(f,"name",name)
-            set_node(f,"filename","arial.ttf" if fset.get("id")=="Arial" else file)
+            set_node(f,"filename",file if file=="MoblandRoyal.ttf" or fset.get("id")!="Arial" else "arial.ttf")
             set_node(f,"size",size)
     write(tree,path)
 
@@ -316,10 +365,10 @@ def patch_metadata(path):
     for item in list(meta):
         if item.tag in ("summary","description","assets","disclaimer"):
             meta.remove(item)
-    child(meta,"summary","Mobland Media Center | Royal Edition",lang="en_GB")
+    child(meta,"summary","Mobland Media Center | Royal Platinum",lang="en_GB")
     child(meta,"description",
           "Independent black-and-gold custom skin for Kodi 21 Omega. Original Estuary authors and licences retained. "
-          "Custom home, animated gold dialog frames, elegant royal-serif titles, backgrounds and highlights; dedicated Real-Debrid section and Mobland Hub shortcuts. No media sources are bundled.",lang="en_GB")
+          "Royal Platinum home with assigned add-on widgets, animated gold dialog frames, elegant royal-serif titles, backgrounds and highlights; dedicated Real-Debrid section and Mobland Hub shortcuts. No media sources are bundled.",lang="en_GB")
     assets=child(meta,"assets")
     child(assets,"icon","resources/icon.png")
     child(assets,"fanart","resources/fanart.jpg")
@@ -372,6 +421,9 @@ def customize_skin(directory, resource_dir):
     # All XML must be parseable after transformation.
     for path in list(xml.rglob("*.xml"))+list(colors.glob("*.xml"))+[directory/"addon.xml"]:
         parse(path)
+    from platinum_upgrade import STAMP, verify
+    if not verify(directory):raise ValueError("Royal Platinum verification failed")
+    (directory/STAMP).write_text("Royal Platinum 2.0.0; verified\n",encoding="utf-8")
     return {"xml_files":len(xfiles),"dialogs":sum("dialog" in p.name.lower() for p in xfiles)}
 
 def install_skin(base, addons_dir, resource_dir, copy_tree=None):

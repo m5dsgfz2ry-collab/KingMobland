@@ -30,11 +30,11 @@ def node(parent, tag, text=None, **attrs):
     return el
 
 def pulse(el, diffuse=False):
-    # 2.8-second gentle cycle, not a high-frequency strobe. Keep text steady.
+    # 2.2-second gentle cycle, not a high-frequency strobe. Keep text steady.
     attrs = dict(effect="fadediffuse" if diffuse else "fade",
-                 start="FF969696" if diffuse else "42",
+                 start="FF686868" if diffuse else "24",
                  end="FFFFFFFF" if diffuse else "100",
-                 time="1400", pulse="true", tween="sine", easing="inout",
+                 time="1100", pulse="true", tween="sine", easing="inout",
                  condition=CONDITIONAL)
     node(el, "animation", "Conditional", **attrs)
 
@@ -64,6 +64,14 @@ def has_frame(root):
 def patch_dialog(root, filename):
     """Add a frame to recognised dialog surfaces, not the entire playback UI."""
     changed = False
+    # Existing frames from v1.10.0 must be refreshed, rather than skipped.
+    for el in root.iter("control"):
+        if el.findtext("description")==DESCRIPTION or el.findtext("texture")==PANEL:
+            for anim in el.findall("animation"):
+                if anim.get("condition")==CONDITIONAL and anim.get("pulse")=="true":
+                    attrs={"time":"1100","start":"FF686868" if anim.get("effect")=="fadediffuse" else "24"}
+                    for key,value in attrs.items():
+                        if anim.get(key)!=value:anim.set(key,value);changed=True
     if filename == "Includes.xml":
         for inc in root.findall("include"):
             if inc.get("name")!="DialogBackgroundCommons":continue

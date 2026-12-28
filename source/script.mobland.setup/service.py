@@ -10,8 +10,8 @@ import xbmcgui
 from debrid_watch import scan as scan_debrid, PERIOD as DEBRID_PERIOD
 from update_watch import Watcher,PERIOD
 from skin_builder import SKIN_ID
-from home_migration import apply_home_tab
-from dialog_theme import apply_existing as apply_dialog_theme
+from platinum_upgrade import apply_platinum
+from widgets import publish
 
 def rpc(method,params):
     raw=xbmc.executeJSONRPC(json.dumps({"jsonrpc":"2.0","id":1,"method":method,"params":params}))
@@ -26,8 +26,15 @@ def run():
     # Apply the home XML only when not watching and the active Mobland skin is
     # idle on Home. An unrecognised/custom layout is never overwritten.
     if monitor.waitForAbort(10):return
-    home_done=False
-    theme_done=False
+    layout_done=False
+    def sync_widgets():
+        def enabled(ident):
+            try:
+                d=rpc("Addons.GetAddonDetails",{"addonid":ident,"properties":["enabled","installed"]})["addon"]
+                return d.get("enabled") and d.get("installed",True)
+            except Exception:return False
+        publish(profile,xbmcgui.Window(10000),enabled)
+    next_widgets=0
     resource_dir=Path(__file__).resolve().parent/"resources"
     next_check=time.monotonic()+35
     next_debrid=time.monotonic()+15
@@ -36,16 +43,19 @@ def run():
         try:
             playing=player.isPlaying()
             now=time.monotonic()
-            if (not home_done or not theme_done) and not playing:
+            if now>=next_widgets:
+                sync_widgets()
+                next_widgets=now+60
+            if not layout_done and not playing:
                 active=xbmc.getSkinDir()==SKIN_ID
                 if not active or (xbmc.getCondVisibility("Window.IsActive(Home)") and not xbmc.getCondVisibility("System.HasModalDialog")):
                     addons=Path(xbmcvfs.translatePath("special://home/addons/"))
-                    home_outcome=apply_home_tab(addons) if not home_done else "current"
-                    theme_outcome=apply_dialog_theme(addons,resource_dir) if not theme_done else "current"
-                    home_done=True
-                    theme_done=True
-                    if active and "updated" in (home_outcome,theme_outcome):
+                    outcome=apply_platinum(addons,resource_dir)
+                    layout_done=True
+                    if active and outcome=="updated":
                         xbmc.executebuiltin("ReloadSkin()")
+                    elif active and outcome not in ("current","no-skin"):
+                        xbmcgui.Dialog().notification("Mobland Royal Platinum","Open Mobland Hub > Apply / repair Royal Platinum skin.",xbmcgui.NOTIFICATION_INFO,6000)
             if now>=next_check:
                 result=watcher.tick(playing)
                 next_check=now+(120 if result=="busy" else PERIOD)
@@ -55,7 +65,7 @@ def run():
                     next_debrid=now+DEBRID_PERIOD
                 else:
                     next_debrid=now+20
-            wait=max(1,min(20 if not (home_done and theme_done) else PERIOD,next_check-time.monotonic(),next_debrid-time.monotonic()))
+            wait=max(1,min(20 if not layout_done else PERIOD,next_check-time.monotonic(),next_debrid-time.monotonic(),next_widgets-time.monotonic()))
         except Exception:
             # Network and Kodi metadata outages are deliberately non-disruptive.
             wait=60

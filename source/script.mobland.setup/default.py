@@ -14,7 +14,8 @@ from free_tv import write_instances, refresh_owned_playlists, owned_instance, EP
 from chan_sky import refresh as refresh_chan_sky, UPSTREAM_COUNT
 from debrid_hub import menu as real_debrid_menu
 from update_watch import update_menu
-from home_migration import apply_home_tab
+from platinum_upgrade import apply_platinum, layout_status
+from widgets import publish as publish_widgets, plugin_id
 
 SETUP_ID="script.mobland.setup"
 TITLE="Mobland Media Center"
@@ -44,6 +45,7 @@ def save_json(name,value):
     temp=p.with_suffix(".tmp")
     temp.write_text(json.dumps(value,indent=2,ensure_ascii=False),encoding="utf-8")
     os.replace(str(temp),str(p))
+    if name=="sections.json":sync_widgets()
 def rpc(method,params=None):
     data={"jsonrpc":"2.0","id":1,"method":method}
     if params is not None:data["params"]=params
@@ -58,6 +60,73 @@ def unknown_sources():
 def addon_details(ident):
     try:return rpc("Addons.GetAddonDetails",{"addonid":ident,"properties":["name","enabled","version","installed"]})["addon"]
     except Exception:return None
+
+def sync_widgets():
+    try:
+        def enabled(ident):
+            detail=addon_details(ident) or {}
+            return detail.get("enabled") and detail.get("installed",True)
+        publish_widgets(profile(),xbmcgui.Window(10000),enabled)
+    except Exception:
+        # Do not log plugin URLs, which may contain user-specific parameters.
+        pass
+
+def apply_royal():
+    d=xbmcgui.Dialog()
+    if xbmc.Player().isPlaying():
+        d.ok(TITLE,"Stop playback before applying the new skin.");return
+    if not supported():
+        d.ok(TITLE,"Royal Platinum requires Kodi 21 Omega.");return
+    if not d.yesno(TITLE,"Apply or repair Royal Platinum? Only the separate Mobland skin files will be changed. Installed add-ons, account settings, playlists and section links are retained. The previous home XML is backed up."):
+        return
+    result=apply_platinum(addons_dir(),RES,force=True)
+    if result=="no-skin":
+        build_skin();return
+    if result in ("updated","current"):
+        sync_widgets()
+        if xbmc.getSkinDir()==SKIN_ID:
+            # Ensure the pulse is enabled when the user explicitly applies/repairs.
+            xbmc.executebuiltin("Skin.Reset(MoblandStaticGold)")
+            d.ok(TITLE,"Royal Platinum is installed and checked. Kodi will reload the skin now.")
+            xbmc.executebuiltin("ReloadSkin()")
+        else:
+            d.ok(TITLE,"Royal Platinum files are installed. Select Mobland Media Center in Settings > Interface > Skin.")
+            xbmc.executebuiltin("ActivateWindow(InterfaceSettings)")
+    else:
+        d.ok(TITLE,"Could not apply Royal Platinum in place ("+result+"). Switch to Estuary and choose Build or update Mobland skin only in the Hub. Do not run Complete setup or reset Kodi.")
+
+def widget_folder():
+    d=xbmcgui.Dialog()
+    keys=list(SECTIONS)
+    i=d.select("Mobland | Choose widget section",[SECTIONS[k][0] for k in keys])
+    if i<0:return
+    key=keys[i]
+    links=section_mapping()
+    route=links.get(key,{})
+    if not isinstance(route,dict) or not plugin_id(route.get("url")):
+        d.ok(TITLE,"Assign an installed add-on to this section first.");return
+    ident=plugin_id(route["url"])
+    if not (addon_details(ident) or {}).get("enabled"):
+        d.ok(TITLE,"The assigned add-on is not enabled.");return
+    choice=d.select(SECTIONS[key][0]+" | Widget source",["Use assigned add-on/folder automatically","Use a saved Favourite folder in this add-on"])
+    if choice==0:
+        route.pop("widget_url",None);route.pop("widget_label",None)
+    elif choice==1:
+        try: favs=rpc("Favourites.GetFavourites",{"type":"window","properties":["windowparameter","path"]}).get("favourites",[])
+        except Exception:favs=[]
+        valid=[]
+        for f in favs:
+            url=f.get("windowparameter") or f.get("path")
+            if plugin_id(url)==ident:valid.append((str(f.get("title") or "Saved folder"),url))
+        if not valid:
+            d.ok(TITLE,"Open the add-on and add the desired folder (e.g. Popular Movies or Live Channels) to Kodi Favourites. Return here and choose that folder.");return
+        pick=d.select("Select favourite widget folder",[x[0] for x in valid])
+        if pick<0:return
+        route["widget_label"],route["widget_url"]=valid[pick]
+    else:return
+    links[key]=route
+    save_json("sections.json",links)
+    d.notification(TITLE,"Home widget source saved",xbmcgui.NOTIFICATION_INFO)
 
 def vfs_copy_tree(src,dest):
     local=translate(str(src))
@@ -111,15 +180,7 @@ def open_real_debrid():
     real_debrid_menu(xbmcgui.Dialog(),addon_details,rpc,xbmc.executebuiltin,xbmcaddon.Addon,translate,profile())
 
 def repair_home_tab():
-    d=xbmcgui.Dialog()
-    if xbmc.Player().isPlaying():
-        d.ok(TITLE,"Stop playback before applying the Real-Debrid home tab.");return
-    result=apply_home_tab(addons_dir())
-    if result in ("updated","current"):
-        if result=="updated" and xbmc.getSkinDir()==SKIN_ID:xbmc.executebuiltin("ReloadSkin()")
-        d.ok(TITLE,"Real-Debrid is available on the Mobland home menu. If necessary, switch back to the Mobland skin.")
-    else:
-        d.ok(TITLE,"Existing home XML was not a recognised, unmodified Mobland layout. Your skin was left unchanged. To add the new tab, switch temporarily to Estuary, then run Build or update Mobland skin only and switch back.")
+    apply_royal()
 
 def enabled_plugins(content):
     try:
@@ -307,7 +368,7 @@ def choose_section(key=None):
         if sel<0:return False
         links[key]={"label":usable[sel][0],"url":usable[sel][1]}
     save_json("sections.json",links)
-    d.notification(TITLE,title+" shortcut saved",xbmcgui.NOTIFICATION_INFO,3000)
+    d.notification(TITLE,title+" shortcut and home widget saved",xbmcgui.NOTIFICATION_INFO,3000)
     return True
 
 def launch(key):
@@ -374,8 +435,10 @@ def hub():
        "Show Free TV manual setup details",
        "Real-Debrid Account Centre",
        "Automatic updates / installed version",
-       "Add / repair Real-Debrid home tab",
+       "Apply / repair Royal Platinum skin",
        "Toggle gold border pulse (animated / steady)",
+       "Choose widget folder for a section",
+       "Royal Platinum skin status",
     ]
     pick=d.select("MOBLAND MEDIA CENTER | Hub "+VERSION,items)
     if pick==0:complete()
@@ -393,16 +456,19 @@ def hub():
     elif pick==11:free_tv_help()
     elif pick==12:open_real_debrid()
     elif pick==13:update_menu(d,rpc,xbmc.executebuiltin)
-    elif pick==14:repair_home_tab()
+    elif pick==14:apply_royal()
     elif pick==15:
         if xbmc.getSkinDir()!=SKIN_ID:
             d.ok(TITLE,"Activate the Mobland skin first.")
         else:
             xbmc.executebuiltin("Skin.ToggleSetting(MoblandStaticGold)")
             d.notification(TITLE,"Gold border pulse setting changed",xbmcgui.NOTIFICATION_INFO)
+    elif pick==16:widget_folder()
+    elif pick==17:d.textviewer(TITLE,layout_status(addons_dir(),xbmc.getSkinDir()))
 
 if __name__=="__main__":
     args=sys.argv[1:]
     if len(args)>=2 and args[0]=="launch":launch(args[1])
     elif len(args)>=2 and args[0]=="assign":choose_section(args[1])
+    elif args and args[0]=="widgets":sync_widgets()
     else:hub()
