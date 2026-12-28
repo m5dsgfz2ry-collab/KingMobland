@@ -479,7 +479,7 @@ def hub():
        "Royal Platinum skin status",
        "Netflix & Prime Video account centre",
        "Mobland Gaming Centre",
-       "TikTok (website, LIVE, my profile & casting)",
+       "Phone (iPhone screen mirroring)",
     ]
     pick=d.select("MOBLAND MEDIA CENTER | Hub "+VERSION,items)
     if pick==0:complete()
@@ -508,11 +508,11 @@ def hub():
     elif pick==17:d.textviewer(TITLE,layout_status(addons_dir(),xbmc.getSkinDir()))
     elif pick==18:streaming_menu()
     elif pick==19:gaming_menu()
-    elif pick==20:tiktok_menu()
+    elif pick==20:phone_menu()
 
-def tiktok_menu():
-    from tiktok_hub import menu
-    menu(xbmcgui.Dialog(),android_tv(),xbmc.executebuiltin,load_json,save_json,xbmcvfs.listdir)
+def phone_menu():
+    from phone_hub import menu
+    menu(xbmcgui.Dialog(),android_tv(),xbmc.executebuiltin,xbmcvfs.listdir)
 
 def gaming_menu():
     from retro_hub import menu
@@ -524,5 +524,5 @@ if __name__=="__main__":
     elif len(args)>=2 and args[0]=="assign":choose_section(args[1])
     elif args and args[0]=="widgets":sync_widgets()
     elif args and args[0]=="games":gaming_menu()
-    elif args and args[0]=="tiktok":tiktok_menu()
+    elif args and args[0] in ("phone","tiktok"):phone_menu()
     else:hub()

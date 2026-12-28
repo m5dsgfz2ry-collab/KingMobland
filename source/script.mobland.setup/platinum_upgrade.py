@@ -3,8 +3,9 @@ from pathlib import Path
 import hashlib,os,shutil,tempfile
 import xml.etree.ElementTree as ET
 
-STAMP="mobland-royal-platinum-2.3.0"
+STAMP="mobland-royal-platinum-2.4.0"
 STOCK_HOME={
+    "8bb6b2bb992c11d4aad4450069880d8b4329b5470e18f6c449307d25c2fd0d40",
     "d6fb3e8e59af6f58b613d4ea36de0d662675e6a20d6a61bbb262bdf01fcd0627",
     "d17e15046763b612424f9ea8d9284363f6ad99d4b7dfca1f662577ca882e09b8",
     "b123584420d3014e1a44471fe796a10ac39d75c86fabc3a4e2af093253e06e9c",
@@ -28,12 +29,14 @@ def verify(skin):
         if home.findtext(".//control[@id='9300']/onclick")!="RunScript(script.mobland.setup,launch,pictures)":return False
         if home.findtext(".//control[@id='9301']/onclick")!="RunScript(script.mobland.setup,launch,videos)":return False
         tiles=home.findall(".//control[@id='9000']/content/item")
-        if len(tiles)!=10 or not {"Netflix","Prime Video","TikTok","Games"}.issubset({x.findtext("label") for x in tiles}):return False
+        if len(tiles)!=10 or not {"Netflix","Prime Video","Phone","Games"}.issubset({x.findtext("label") for x in tiles}):return False
+        phone=next(x for x in tiles if x.findtext("label")=="Phone")
+        if phone.findtext("onclick")!="RunScript(script.mobland.setup,phone)" or any(x.findtext("label")=="TikTok" for x in tiles):return False
         for fs in fonts.findall("fontset"):
             f=fs.find("font[name='fontMoblandTile']")
             if f is None or f.findtext("filename")!="MoblandRoyal.ttf":return False
         if not any(c.findtext("texture")==FRAME for c in includes.iter("control")):return False
-        for name in ("platinum-background.jpg","platinum-card.png","platinum-card-focus.png","dialog-gold-frame.png","platinum-icon-netflix.png","platinum-icon-prime.png","platinum-icon-games.png","platinum-icon-tiktok.png"):
+        for name in ("platinum-background.jpg","platinum-card.png","platinum-card-focus.png","dialog-gold-frame.png","platinum-icon-netflix.png","platinum-icon-prime.png","platinum-icon-games.png","platinum-icon-phone.png"):
             if not (skin/"media"/"mobland"/name).is_file():return False
         return (skin/"fonts"/"MoblandRoyal.ttf").is_file()
     except (OSError,ET.ParseError,ValueError):return False
@@ -84,7 +87,7 @@ def apply_platinum(addons,resources,force=False):
                 rel=dest/src.name;out=staged/rel;out.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,out)
                 oldfile=skin/rel
                 if not oldfile.is_file() or out.read_bytes()!=oldfile.read_bytes():changes[rel]=out
-        backup=skin/"mobland-platinum-backup-2.3.0"
+        backup=skin/"mobland-platinum-backup-2.4.0"
         for rel,out in changes.items():
             dest=skin/rel
             if dest.is_symlink() or dest.parent.resolve()!=dest.parent:return "modified"
@@ -97,7 +100,7 @@ def apply_platinum(addons,resources,force=False):
             dest.parent.mkdir(parents=True,exist_ok=True);os.replace(out,dest)
             replaced.append((dest,previous))
         if not verify(skin):raise ValueError("Royal Platinum verification failed")
-        tmp=staged/STAMP;tmp.write_text("Royal Platinum 2.3.0; verified\n",encoding="utf-8");os.replace(tmp,stamp)
+        tmp=staged/STAMP;tmp.write_text("Royal Platinum 2.4.0; verified\n",encoding="utf-8");os.replace(tmp,stamp)
         return "updated" if replaced else "current"
     except (OSError,ValueError,ET.ParseError,UnicodeError):
         for dest,previous in reversed(replaced):
