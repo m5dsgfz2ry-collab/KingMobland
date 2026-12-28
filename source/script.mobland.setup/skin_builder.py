@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 SKIN_ID = "skin.mobland.media"
 SKIN_NAME = "Mobland Media Center"
-VERSION = "2.3.1"
+VERSION = "2.3.2"
 MARKER = "mobland-build.txt"
 PALETTE = {
     "primary_background": "FF15120F",

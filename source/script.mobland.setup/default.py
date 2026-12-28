@@ -512,7 +512,7 @@ def hub():
 
 def tiktok_menu():
     from tiktok_hub import menu
-    menu(xbmcgui.Dialog(),android_tv(),xbmc.executebuiltin,load_json,save_json)
+    menu(xbmcgui.Dialog(),android_tv(),xbmc.executebuiltin,load_json,save_json,xbmcvfs.listdir)
 
 def gaming_menu():
     from retro_hub import menu

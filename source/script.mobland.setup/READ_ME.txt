@@ -1,3 +1,6 @@
+ROYAL PLATINUM 2.3.2 — TIKTOK BROWSER REPAIR
+TikTok > Browser setup / repair detects known installed browsers, allows changing browser, and offers normal browser launch without deep links. If no browser is installed, follow the Google Play instructions. Enter or bookmark tiktok.com in the chosen browser. Only an already detected TikTok mobile app may be launched; no APK sideloading or unofficial clients. TikTok discontinued the TV app, and not every mobile feature works in a TV browser. QR, LIVE and sign-in still depend on the provider. This setup-only release keeps all existing add-ons, accounts and layout.
+
 ROYAL PLATINUM 2.3.1 — TIKTOK QR SIGN-IN
 TikTok > Scan QR code to sign in opens TikTok’s official QR login route in the user-installed TV Bro browser. Scan from your signed-in phone’s TikTok app and confirm the login for your own TV. If TikTok does not expose QR login in that browser, use QR sign-in help / standard login page and select Use QR code. TikTok generates and validates the live code; Mobland never handles tokens, passwords or session cookies. The prior layout and all add-ons remain unchanged.
 

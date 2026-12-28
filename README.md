@@ -1,4 +1,4 @@
-# MOBLAND MEDIA CENTER — Royal Platinum 2.3.1
+# MOBLAND MEDIA CENTER — Royal Platinum 2.3.2
 For Kodi 21 Omega (21.3 recommended). Royal Platinum home with Netflix and Prime Video account shortcuts and automatic assigned-add-on widgets.
 
 ## Official update repository
@@ -6,7 +6,7 @@ This release is hosted at https://github.com/m5dsgfz2ry-collab/KingMobland. If y
 
 ## Update existing Mobland
 1. Install the new repository ZIP from Kodi's **Install from zip file** screen. Keep the same add-on ID; do not uninstall the old setup, reset Kodi or erase profile files.
-2. In **Add-ons → Install from repository → MOBLAND MEDIA CENTER Repository → Program add-ons → Mobland Media Center Setup**, choose v2.3.1. If installed, select **Versions** and choose the new version from the repository, not local cache.
+2. In **Add-ons → Install from repository → MOBLAND MEDIA CENTER Repository → Program add-ons → Mobland Media Center Setup**, choose v2.3.2. If installed, select **Versions** and choose the new version from the repository, not local cache.
 3. Enable native automatic updates in Kodi and for the setup add-on. New releases are checked roughly every 15 minutes at idle. No forced installation.
 4. Existing skin, home mappings, free-TV/EPG settings and addon authorisations are preserved. Fresh installs can run Complete setup. To rebuild a skin, switch to Estuary first.
 
@@ -19,6 +19,9 @@ Third-party add-ons with entirely custom windows or external apps may not inheri
 
 ## Home widgets
 Open **Mobland Hub → Customise home section links** and assign an installed enabled add-on or a saved Kodi favourite folder to a section. Highlight that tile on Home: Kodi loads up to 12 items from the assigned directory, including folders and playable entries the add-on returns. If its root has only category folders or does not provide useful directory items, open the add-on, save the desired folder as a Kodi favourite, then use **Choose widget folder for a section**. A disabled or missing add-on clears its widget. Native Kodi shortcuts and external applications remain shortcuts rather than invented widget feeds. No media is scraped or hosted by Mobland; use authorized sources only.
+
+## TikTok browser repair (2.3.2)
+Select **TikTok → Browser setup / repair** to detect and choose a TV browser already installed on the Shield (TV Bro, BrowseHere, Browser for Android TV, Chrome or Firefox if available). Kodi reads the native Android apps directory locally and filters it to known browser IDs. It no longer assumes a browser is installed based on an earlier confirmation. If there is no browser, follow the Google Play/Shield Home installation instructions. The repair menu can open an installed browser normally without an Android website intent; enter or bookmark tiktok.com. The direct web links use the selected browser, and for TV Bro its documented exported activity. An installed TikTok mobile app can be launched if Kodi detects it, but the discontinued TV app cannot be restored, and the mobile app is not promised to support Shield. If TikTok prompts you to open an unavailable app, stay in the browser or cast supported TikTok content from your phone. QR and LIVE are provider/browser-dependent; Mobland cannot guarantee every mobile feature. No apps are sideloaded and no account credentials are stored.
 
 ## TikTok QR sign-in (2.3.1)
 Choose TikTok on Home, then **Scan QR code to sign in**. Mobland opens TikTok's own HTTPS QR login route in TV Bro on Shield or the normal desktop browser. TikTok generates the short-lived QR challenge, and the user scans it from their signed-in phone's TikTok QR scanner and approves the login on their own device. If the direct QR route is unavailable, choose **QR sign-in help / standard login page**, then open the official login page and select **Use QR code**. Never share a live login QR code or screenshot. Successful authentication is retained by the browser, not by Mobland. Browser availability and sign-in success must be tested on the Shield; no passwords, session tokens, or live QR challenges are collected. No layout rebuild is required for this setup-only update.
