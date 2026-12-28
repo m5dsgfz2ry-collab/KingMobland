@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 SKIN_ID = "skin.mobland.media"
 SKIN_NAME = "Mobland Media Center"
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 MARKER = "mobland-build.txt"
 PALETTE = {
     "primary_background": "FF15120F",
@@ -57,7 +57,7 @@ NEW_FONTS = {
     "fontMoblandSub": ("MoblandSans.ttf", 22),
     "fontMoblandNav": ("MoblandRoyal.ttf", 33),
     "fontMoblandDialogTitle": ("MoblandRoyal.ttf", 43),
-    "fontMoblandTile": ("MoblandRoyal.ttf", 33),
+    "fontMoblandTile": ("MoblandRoyal.ttf", 30),
     "fontMoblandWidget": ("MoblandSans.ttf", 25),
     "fontMoblandSmall": ("MoblandSans.ttf", 20),
     "fontMoblandClock": ("MoblandSans.ttf", 32),
@@ -80,6 +80,7 @@ SECTIONS = {
 HOME_TILES = {k:v for k,v in SECTIONS.items() if k not in ("videos","pictures","xxx")}
 HOME_TILES["xxx"] = SECTIONS["xxx"]
 HOME_TILES["games"] = ("Games","ActivateWindow(Games)","game")
+HOME_TILES["vpn"] = ("VPN","ActivateWindow(Programs)","vpn")
 NAV = [
     ("Movies", "RunScript(script.mobland.setup,launch,movies)"),
     ("TV Shows", "RunScript(script.mobland.setup,launch,tv)"),
@@ -206,24 +207,24 @@ def new_home(path):
     child(panel,"ondown","9200",condition="!String.IsEmpty(Container(9000).ListItem.Property(widget)) + !Integer.IsEqual(Container(9200).NumItems,0)")
     child(panel,"ondown","9300")
     for tag in ("itemlayout","focusedlayout"):
-        lay=child(panel,tag,width="227",height="169")
+        lay=child(panel,tag,width="189",height="169")
         focus=tag=="focusedlayout"
-        picture(lay,"platinum-card-focus.png" if focus else "platinum-card.png",0,0,215,155,24)
-        item_image(lay,"$INFO[ListItem.Icon]",76,13,63,63)
-        label(lay,"$INFO[ListItem.Label]",4,83,207,58,"fontMoblandTile","mobland_gold" if focus else "white","center")
-        if focus:gold_pulse(lay,0,0,215,155)
+        picture(lay,"platinum-card-focus.png" if focus else "platinum-card.png",0,0,177,155,24)
+        item_image(lay,"$INFO[ListItem.Icon]",57,13,63,63)
+        label(lay,"$INFO[ListItem.Label]",4,83,169,58,"fontMoblandTile","mobland_gold" if focus else "white","center")
+        if focus:gold_pulse(lay,0,0,177,155)
     items=child(panel,"content")
     for key,(name,default,kind) in HOME_TILES.items():
         item=child(items,"item")
         child(item,"label",name)
         child(item,"icon",media("platinum-icon-"+key+".png"))
-        action="RunScript(script.mobland.setup,"+key+")" if key in ("games","xxx") else "RunScript(script.mobland.setup,launch,"+key+")"
+        action="RunScript(script.mobland.setup,"+key+")" if key in ("games","xxx","vpn") else "RunScript(script.mobland.setup,launch,"+key+")"
         child(item,"onclick",action,condition="System.HasAddon(script.mobland.setup)")
         child(item,"onclick",default,condition="!System.HasAddon(script.mobland.setup)")
         if key in ("netflix","prime"):child(item,"property","true",name="streaming")
-        if key in ("games","xxx"):
+        if key in ("games","xxx","vpn"):
             child(item,"property",key,name="special")
-        if key!="games":
+        if key not in ("games","vpn"):
             for k,v in (("widget","path"),("target","target"),("source","label")):
                 child(item,"property","$INFO[Window(Home).Property(Mobland.Widget."+key+"."+v+")]",name=k)
     picture(root,"line.png",110,608,1700,2)
@@ -254,6 +255,7 @@ def new_home(path):
     label(root,"12 offline games  •  Classic games  •  Retro console emulators",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),games)")
     label(root,"Assign a video add-on or choose a widget folder in XXX",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),xxx) + String.IsEmpty(Container(9000).ListItem.Property(widget))")
     label(root,"Select the tile to open the official app. Link an installed Kodi add-on for widgets.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible="String.IsEmpty(Container(9000).ListItem.Property(widget)) + String.IsEqual(Container(9000).ListItem.Property(streaming),true)")
+    label(root,"Open Proton VPN on Shield • Connect or disconnect in the official app",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible="String.IsEqual(Container(9000).ListItem.Property(special),vpn)")
     # Empty-state notices must reflect a missing or empty directory, not fabricate media.
     label(root,"Loading the assigned add-on…",110,712,1700,66,"fontMoblandWidget","mobland_gold","center",visible=empty+" + Container(9200).IsUpdating")
     label(root,"No items returned. Open this section or choose a widget folder in Mobland Hub.",110,712,1700,66,"fontMoblandWidget","mobland_dim","center",visible=empty+" + !Container(9200).IsUpdating")

@@ -1,4 +1,4 @@
-# MOBLAND MEDIA CENTER — Royal Platinum 2.7.0
+# MOBLAND MEDIA CENTER — Royal Platinum 2.8.0
 For Kodi 21 Omega (21.3 recommended). Royal Platinum home with Netflix and Prime Video account shortcuts and automatic assigned-add-on widgets.
 
 ## Official update repository
@@ -6,7 +6,7 @@ This release is hosted at https://github.com/m5dsgfz2ry-collab/KingMobland. If y
 
 ## Update existing Mobland
 1. Install the new repository ZIP from Kodi's **Install from zip file** screen. Keep the same add-on ID; do not uninstall the old setup, reset Kodi or erase profile files.
-2. In **Add-ons → Install from repository → MOBLAND MEDIA CENTER Repository → Program add-ons → Mobland Media Center Setup**, choose v2.7.0. If installed, select **Versions** and choose the new version from the repository, not local cache.
+2. In **Add-ons → Install from repository → MOBLAND MEDIA CENTER Repository → Program add-ons → Mobland Media Center Setup**, choose v2.8.0. If installed, select **Versions** and choose the new version from the repository, not local cache.
 3. Enable native automatic updates in Kodi and for the setup add-on. New releases are checked roughly every 15 minutes at idle. No forced installation.
 4. Existing skin, home mappings, free-TV/EPG settings and addon authorisations are preserved. Fresh installs can run Complete setup. To rebuild a skin, switch to Estuary first.
 
@@ -19,6 +19,11 @@ Third-party add-ons with entirely custom windows or external apps may not inheri
 
 ## Home widgets
 Open **Mobland Hub → Customise home section links** and assign an installed enabled add-on or a saved Kodi favourite folder to a section. Highlight that tile on Home: Kodi loads up to 12 items from the assigned directory, including folders and playable entries the add-on returns. If its root has only category folders or does not provide useful directory items, open the add-on, save the desired folder as a Kodi favourite, then use **Choose widget folder for a section**. A disabled or missing add-on clears its widget. Native Kodi shortcuts and external applications remain shortcuts rather than invented widget feeds. No media is scraped or hosted by Mobland; use authorized sources only.
+
+## VPN tile (2.8.0)
+Royal Platinum Home now includes a separate VPN tile in the six-column main grid. All eleven tiles and their previous assignments remain. On NVIDIA Shield, install the official **Proton VPN** app from Google Play (package ch.protonvpn.android). If already installed, selecting VPN launches it directly. Otherwise the tile offers installation and first-use help, and Mobland Hub > VPN centre offers the same controls. No APK is bundled or sideloaded.
+
+Proton requires a separate account, with a free plan available and paid features subject to the provider's terms. First-time sign-in without a phone: open Proton VPN on Shield, select Trouble signing in?, read the displayed verification code and enter it after signing in on a computer at https://protonvpn.com/tv. An optional QR workflow is also available from Proton. Accept Android's VPN permission prompt and select Connect. After activation, the Shield app does not need your phone to run. The official app handles connect/disconnect, credentials, routing and VPN state; Mobland does not provide a tunnel or infer connection status. For automatic startup, look for Settings > Auto-connect in Proton, if supported by your plan, and verify the app's connected state independently. Refer to https://protonvpn.com/support/android-tv. Connection availability, provider limits and physical Shield behavior are not tested.
 
 ## XXX add-on menu and native home widgets (2.7.0)
 The XXX tile opens without a PIN. Choose **Assign / change installed add-on → Link installed video add-on** and select an enabled video add-on already installed in Kodi, or link a saved Kodi Favourite folder. Highlight the XXX tile on Home to see up to 12 selectable entries returned by the assigned add-on. Choose **XXX → Choose home widget folder / turn widgets off** to use the assigned root, select a saved folder from that same add-on or disable widgets for XXX. The same folder choice is available in the Hub. Neutral gold icons and titles are shown for this section instead of its artwork on the shared home screen; other sections retain their artwork. If an add-on is disabled, missing or returns no items, Mobland does not invent entries. No site, feed, scraped content or third-party repository is supplied.

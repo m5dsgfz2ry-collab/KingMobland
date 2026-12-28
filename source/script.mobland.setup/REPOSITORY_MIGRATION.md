@@ -1,3 +1,7 @@
+ROYAL PLATINUM 2.8.0 — VPN HOME TILE
+The VPN tile launches the official user-installed Proton VPN Android TV app. Install Proton VPN from Shield Google Play if needed. For first sign-in without a phone, choose Trouble signing in? on TV and enter its verification code on your computer at https://protonvpn.com/tv. Accept the Android VPN permission and connect in Proton. After approval the app works on Shield independently; optionally enable Auto-connect in Proton settings if supported. Mobland does not create a VPN tunnel, store credentials or detect connection status. A Proton account is required; free and paid features differ. All previous tabs, mappings, bookmarks and profiles are retained in the updated six-column grid. Actual Shield VPN and rendering require device testing.
+
+Previous release notes (historical):
 ROYAL PLATINUM 2.7.0 — XXX NATIVE HOME WIDGETS
 XXX now uses the same native Kodi widget directory mechanism as the other assigned home sections. Highlight XXX to show up to 12 entries from the enabled add-on you assigned. Choose home widget folder / turn widgets off in XXX to select the root, a saved favourite from that add-on or disable widgets. Neutral folder icons and titles replace artwork only in this row. No new content sources or sites are bundled. All assignments, bookmarks, accounts and other profiles are retained. Anyone using Kodi can see the widget titles. Physical Shield testing still required.
 

@@ -3,8 +3,9 @@ from pathlib import Path
 import hashlib,os,shutil,tempfile
 import xml.etree.ElementTree as ET
 
-STAMP="mobland-royal-platinum-2.7.0"
+STAMP="mobland-royal-platinum-2.8.0"
 STOCK_HOME={
+    "5a5e5a0cf6fdfaa50414c73f21a80ef40be96355bc74f848fc196a1308e4e343",
     "083051aef9f3a8b9237a89771d93d118a3c0194418e5fe81b63f64df59003b85",
     "0c8fde8fcccfc9c8aacd139b002c2a9a5fd6f773fd5934a5508eb99e3aec37a4",
     "5e143cfe558127f15f9e6cb8e712a83f18ee3952d3eaa8c302187f6c026c9a4d",
@@ -32,16 +33,19 @@ def verify(skin):
         if home.findtext(".//control[@id='9300']/onclick")!="RunScript(script.mobland.setup,launch,pictures)":return False
         if home.findtext(".//control[@id='9301']/onclick")!="RunScript(script.mobland.setup,launch,videos)":return False
         tiles=home.findall(".//control[@id='9000']/content/item")
-        if len(tiles)!=10 or not {"Netflix","Prime Video","XXX","Games"}.issubset({x.findtext("label") for x in tiles}):return False
+        if len(tiles)!=11 or not {"Netflix","Prime Video","XXX","Games","VPN"}.issubset({x.findtext("label") for x in tiles}):return False
         private=next(x for x in tiles if x.findtext("label")=="XXX")
         if private.findtext("onclick")!="RunScript(script.mobland.setup,xxx)" or any(x.findtext("label") in ("TikTok","Phone") for x in tiles):return False
         if private.findtext("property[@name='widget']")!="$INFO[Window(Home).Property(Mobland.Widget.xxx.path)]":return False
         if private.findtext("property[@name='target']")!="$INFO[Window(Home).Property(Mobland.Widget.xxx.target)]":return False
+        vpn=next(x for x in tiles if x.findtext("label")=="VPN")
+        if vpn.findtext("onclick")!="RunScript(script.mobland.setup,vpn)" or vpn.find("property[@name='widget']") is not None:return False
+        if home.find(".//control[@id='9000']/itemlayout").get("width")!="189":return False
         for fs in fonts.findall("fontset"):
             f=fs.find("font[name='fontMoblandTile']")
             if f is None or f.findtext("filename")!="MoblandRoyal.ttf":return False
         if not any(c.findtext("texture")==FRAME for c in includes.iter("control")):return False
-        for name in ("platinum-background.jpg","platinum-card.png","platinum-card-focus.png","dialog-gold-frame.png","platinum-icon-netflix.png","platinum-icon-prime.png","platinum-icon-games.png","platinum-icon-xxx.png"):
+        for name in ("platinum-background.jpg","platinum-card.png","platinum-card-focus.png","dialog-gold-frame.png","platinum-icon-netflix.png","platinum-icon-prime.png","platinum-icon-games.png","platinum-icon-xxx.png","platinum-icon-vpn.png"):
             if not (skin/"media"/"mobland"/name).is_file():return False
         return (skin/"fonts"/"MoblandRoyal.ttf").is_file()
     except (OSError,ET.ParseError,ValueError):return False
@@ -92,7 +96,7 @@ def apply_platinum(addons,resources,force=False):
                 rel=dest/src.name;out=staged/rel;out.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,out)
                 oldfile=skin/rel
                 if not oldfile.is_file() or out.read_bytes()!=oldfile.read_bytes():changes[rel]=out
-        backup=skin/"mobland-platinum-backup-2.7.0"
+        backup=skin/"mobland-platinum-backup-2.8.0"
         for rel,out in changes.items():
             dest=skin/rel
             if dest.is_symlink() or dest.parent.resolve()!=dest.parent:return "modified"
@@ -105,7 +109,7 @@ def apply_platinum(addons,resources,force=False):
             dest.parent.mkdir(parents=True,exist_ok=True);os.replace(out,dest)
             replaced.append((dest,previous))
         if not verify(skin):raise ValueError("Royal Platinum verification failed")
-        tmp=staged/STAMP;tmp.write_text("Royal Platinum 2.7.0; verified\n",encoding="utf-8");os.replace(tmp,stamp)
+        tmp=staged/STAMP;tmp.write_text("Royal Platinum 2.8.0; verified\n",encoding="utf-8");os.replace(tmp,stamp)
         return "updated" if replaced else "current"
     except (OSError,ValueError,ET.ParseError,UnicodeError):
         for dest,previous in reversed(replaced):
