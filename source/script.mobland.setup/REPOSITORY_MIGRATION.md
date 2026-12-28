@@ -1,3 +1,6 @@
+ROYAL PLATINUM 2.3.1 — TIKTOK QR SIGN-IN
+TikTok > Scan QR code to sign in opens TikTok’s official QR login route in the user-installed TV Bro browser. Scan from your signed-in phone’s TikTok app and confirm the login for your own TV. If TikTok does not expose QR login in that browser, use QR sign-in help / standard login page and select Use QR code. TikTok generates and validates the live code; Mobland never handles tokens, passwords or session cookies. The prior layout and all add-ons remain unchanged.
+
 ROYAL PLATINUM 2.3.0 — TIKTOK & HOME TAB SWAP
 Games and TikTok occupy the main-grid positions formerly held by Pictures and Videos. Pictures and Videos are now bottom shortcuts and retain the assigned add-on routes. The TikTok menu links to the official website, LIVE and your public profile. On Shield install TV Bro through the Google Play prompt; website video and sign-in availability depend on browser and TikTok. Mobland stores only an optional public username and browser confirmation. No passwords or account tokens are collected. Update and return to idle Home, or use Apply / repair Royal Platinum skin. Existing add-ons and profiles are preserved.
 

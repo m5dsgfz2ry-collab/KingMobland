@@ -39,10 +39,10 @@ def verify(skin):
     except (OSError,ET.ParseError,ValueError):return False
 
 def layout_status(addons,active):
-    from skin_builder import SKIN_ID
+    from skin_builder import SKIN_ID, VERSION
     skin=Path(addons).resolve()/SKIN_ID
     valid=verify(skin)
-    return ("Setup version: 2.3.0\nActive skin: "+str(active)+
+    return ("Setup version: "+VERSION+"\nActive skin: "+str(active)+
             "\nRoyal Platinum files: "+("verified" if valid else "not verified — apply/repair the skin")+
             "\nActive Mobland: "+("yes" if active==SKIN_ID else "no — select Mobland in Interface > Skin")+
             "\nHome widgets load from your enabled assigned add-ons. No add-ons or profiles are reset.")

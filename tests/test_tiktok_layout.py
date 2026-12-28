@@ -13,6 +13,9 @@ class TikTok(unittest.TestCase):
             self.assertEqual(destination("profile",x),"")
         self.assertEqual(destination("profile","@King_Mobland"),"https://www.tiktok.com/@King_Mobland")
         self.assertEqual(destination("live"),"https://www.tiktok.com/live")
+        self.assertEqual(destination("qr"),"https://www.tiktok.com/login/qrcode")
+        self.assertEqual(destination("login"),"https://www.tiktok.com/login")
+        self.assertEqual(android_command("qr"),"StartAndroidActivity(com.phlox.tvwebbrowser,android.intent.action.VIEW,,https://www.tiktok.com/login/qrcode)")
         self.assertEqual(android_command("home"),"StartAndroidActivity(com.phlox.tvwebbrowser,android.intent.action.VIEW,,https://www.tiktok.com/)")
         self.assertIn("market://details?id=com.phlox.tvwebbrowser",store_command())
     def test_home_swap(self):
@@ -40,11 +43,18 @@ class TikTok(unittest.TestCase):
         save=lambda name,value:data.update({name:value.copy()})
         menu(D([0,1]),True,calls.append,load,save)
         self.assertEqual(calls,[store_command()]);self.assertEqual(data,{})
-        menu(D([3,2,0]),True,calls.append,load,save)
+        menu(D([4,3,0]),True,calls.append,load,save)
         self.assertEqual(calls[-1],android_command("profile","king.test"))
         self.assertEqual(data["tiktok.json"],{"handle":"king.test","browser_confirmed":True})
-        menu(D([1]),True,calls.append,load,save)
+        menu(D([2]),True,calls.append,load,save)
         self.assertEqual(calls[-1],android_command("live"))
         self.assertEqual(list(data),["tiktok.json"])
+        # QR login must always use TikTok's HTTPS login endpoint, not a
+        # Mobland-generated credential, cookie or session token.
+        menu(D([0]),True,calls.append,load,save)
+        self.assertEqual(calls[-1],android_command("qr"))
+        menu(D([7,1]),True,calls.append,load,save)
+        self.assertEqual(calls[-1],android_command("login"))
+        self.assertEqual(data["tiktok.json"],{"handle":"king.test","browser_confirmed":True})
 
 if __name__=="__main__":unittest.main()
